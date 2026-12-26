@@ -6,7 +6,7 @@ Rules implemented (as described by the user):
   - Highest card of the led suit wins the trick (A high, 2 low); winner leads next.
   - Hearts 2-4 = 0, 5-10 = -10, J = -20, Q = -30, K = -40, A = -50   (all hearts = -200)
   - Q of spades = -100, J of diamonds = +100
-  - 10 of clubs doubles the player's final hand value
+  - 10 of clubs doubles the player's final hand value; alone (no hearts, Q♠ or J♦) it is +50
   - Collect ALL hearts -> hearts become positive (+200)
   - Collect all hearts + Q♠ + J♦ + 10♣ -> instant win (scored here as +1000)
   - A player reaching -1000 cumulative loses the game.
@@ -33,6 +33,8 @@ def score_pile(pile):
     hearts = [c for c in pile if suit(c) == "H"]
     if len(hearts) == 13 and QS in pile and JD in pile and TC in pile:
         return 1000                                   # instant win
+    if TC in pile and not hearts and QS not in pile and JD not in pile:
+        return 50                                     # 10♣ as the only scoring card
     h = sum(HEART_VAL[c[0]] for c in hearts)
     if len(hearts) == 13:
         h = -h                                        # all hearts -> positive

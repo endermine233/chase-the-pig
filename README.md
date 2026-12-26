@@ -17,7 +17,7 @@ Avoid the hearts and the Q♠ (the pig), win the J♦ (the goat), and watch out 
 | 5♥–10♥ | −10 each |
 | 2♥–4♥ | 0 |
 | J♦ (goat) | +100 |
-| 10♣ (doubler) | doubles your hand score |
+| 10♣ (doubler) | doubles your hand score; if it's the only scoring card you take (no hearts, Q♠ or J♦), it's +50 instead (+100 if revealed) |
 
 - You must follow the suit that was led if you can. The highest card of that suit wins the trick.
 - The first hand is led by whoever holds the 3♠; after that, whoever took the Q♠ leads.
