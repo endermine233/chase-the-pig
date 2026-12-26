@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chase the Pig</title>
-<meta name="claude:search" content="A playable trick-taking card game for one player against three computer opponents on a green felt table. Avoid the queen of spades and hearts, win the jack of diamonds, and watch the ten of clubs double everything, and reveal key cards before play to double their stakes. The computer players simulate hundreds of possible deals to choose each card, and they learn your habits as you play. Friends can join a shared table by code and play together live, and the host can fill open seats with AI players of chosen difficulty. Similar to Hearts, Gong Zhu or Chase the Pig.">
+<meta name="claude:search" content="A playable trick-taking card game for one player against three computer opponents on a green felt table. Avoid the queen of spades and hearts, win the jack of diamonds, and watch the ten of clubs double everything, and reveal key cards before play to double their stakes. The computer players simulate hundreds of possible deals to choose each card, and they learn your habits as you play. The lobby explains how to play with friends on the game's website or on a local network. Similar to Hearts, Gong Zhu or Chase the Pig.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -184,6 +184,10 @@ select option{color:#111}
 .tables li,.seats li{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:12px;background:#00000030}
 .seats span{color:var(--soft);font-size:14px}
 .code{font-size:20px;margin:0 0 8px}.code b{font-size:30px;letter-spacing:.08em;color:var(--gold)}
+.steps{padding-left:1.3em;margin:0 0 12px;display:grid;gap:8px}
+.steps li,#mpBody p{color:var(--soft)}
+#mpBody a{color:var(--gold)}
+#mpBody code{background:#00000040;padding:1px 6px;border-radius:6px;color:var(--ink)}
 .mpmsg{background:#00000040;border-left:4px solid var(--gold);padding:8px 12px;border-radius:8px;color:var(--ink)!important}
 </style>
 <div class="mpbar" id="mpbar" hidden></div>
@@ -272,6 +276,7 @@ select option{color:#111}
   <div>
     <h2>Revealing before play</h2>
     <p>Before each hand, whoever holds the A♥, J♦, Q♠ or 10♣ may reveal it, which doubles its value: the <strong>Q♠ becomes −200</strong>, the <strong>J♦ +200</strong>, and the <strong>10♣ multiplies by ×4</strong>. Everyone sees who holds a revealed card until it's played.</p>
+    <p><strong>If three of the four are revealed, the fourth must be revealed too</strong>, by whoever holds it. Everyone chooses at the same time, so this is applied once all choices are in.</p>
     <p><strong>A revealed Q♠, J♦ or 10♣ is locked</strong> until its suit has been led once and that trick is over: you can't lead it, follow with it or dump it before then, unless it's your only legal card. A revealed A♥ can be played any time.</p>
     <p>A revealed <strong>A♥ doubles every heart</strong>: the A♥ becomes −100 and all 13 hearts together are worth −400 (+400 if one player takes them all).</p>
     <p>Opponents decide by playing the hand out hundreds of times with and without each reveal. Your reveal buttons show the same estimate.</p>
@@ -576,6 +581,15 @@ function maybeRevealHint() {
   if (!REVEALABLE.some(c => G.hands[ME].includes(c))) return;
   setTimeout(() => { if (revealKey === key) { revealHint = revealGains(ME, G.hands[ME], 300); render(); } }, 60);
 }
+/* house rule: once three of the four revealable cards are revealed, the fourth must be too */
+function applyRevealRule(rev, hands) {
+  const missing = REVEALABLE.filter(c => !(c in rev));
+  if (missing.length !== 1) return null;
+  const holder = hands.findIndex(h => h.includes(missing[0]));
+  if (holder < 0) return null;
+  rev[missing[0]] = holder;
+  return missing[0];
+}
 function startHand() {
   if (G.phase !== "reveal") return;
   const rev = {};
@@ -585,6 +599,7 @@ function startHand() {
     const g = revealGains(p, G.hands[p], n);
     for (const c in g) if (g[c] > 2) rev[c] = p;
   }
+  G.forced = applyRevealRule(rev, G.hands);
   G.rev = rev; R = {rev: G.rev};
   G.phase = "play"; step();
 }
@@ -739,7 +754,7 @@ function render() {
 
   let status = "";
   if (G.phase === "play" && G.played.length < 4 && G.lastWin === null) {
-    const r = Object.entries(G.rev).map(([c, q]) => `${nm(+q)} revealed ${RNAME[c]}`);
+    const r = Object.entries(G.rev).map(([c, q]) => `${nm(+q)} revealed ${RNAME[c]}${c === G.forced ? " (required: the other three were revealed)" : ""}`);
     status = (r.length ? r.join(" · ") : "Nobody revealed a card") + ". ";
   }
   if (G.phase === "play") {
@@ -993,9 +1008,26 @@ function renderBar() {
     (MP.hostGone ? ` <button class="btn main" id="takeover">The host left: take over</button>` : "") +
     ` <button class="btn" id="mpopen2">Table</button>`;
 }
+const REPO = "https://github.com/endermine233/chase-the-pig", SITE = "https://endermine233.github.io/chase-the-pig/";
+const MP_BUILD = !!(window.__LAN || window.__P2P);
 function renderMP() {
   const body = $("mpBody");
   if (!body) return;
+  if (!MP_BUILD) {                          // this copy (claude.ai) has no multiplayer: point to the versions that do
+    body.innerHTML = `<p>Multiplayer isn't available on this page. Play with friends in either of these ways, with no claude.ai account needed:</p>
+      <h3>On the website</h3>
+      <p>Open <a href="${SITE}">${SITE.replace("https://", "")}</a>, tap <b>Create lobby</b> and share your table code with friends.</p>
+      <h3>On your local network</h3>
+      <ol class="steps">
+        <li><a href="${REPO}/archive/refs/heads/main.zip">Download the game files</a> on one computer and unzip them. (<a href="${REPO}/tree/main/lan">See them on GitHub</a>.)</li>
+        <li>Install <a href="https://www.python.org/downloads/">Python 3</a> if it isn't there already.</li>
+        <li>Open a terminal in the <b>lan</b> folder and run <code>python3 server.py</code> (on Windows: <code>py server.py</code>).</li>
+        <li>Everyone opens the address it prints, such as <b>http://192.168.1.20:8080</b>, and taps <b>Create lobby</b> there.</li>
+      </ol>
+      <p class="rvn">If friends can't connect, allow Python through the firewall when asked, and avoid guest Wi-Fi networks, which often block devices from reaching each other.</p>
+      <div class="mprow"><button class="btn" data-home>Back to main page</button></div>`;
+    return;
+  }
   if (!roomNS) {
     body.innerHTML = roomTried
       ? `<p>${window.__P2P ? "Can't load the connection library. Check your internet connection and reload the page." : window.__LAN ? "Can't reach the game server. Check that it's still running on the host computer." : "Multiplayer can't connect in this view. It works when everyone opens this page on claude.ai while signed in, and each player has Contributor or Editor access to it."}</p>`
@@ -1077,8 +1109,9 @@ $("fai").addEventListener("click", async () => {
   G.begun = true;            // a game you started yourself, so the main page can offer to continue it
 });
 $("flobby").addEventListener("click", () => {
+  if (!MP_BUILD) { renderMP(); openMP(); return; }   // just the guide, over the main page
   hideFront();
-  if (!MP) newLobby([{peer: myPeer(), name: myName || "You"}, null, null, null]);
+  if (!MP && MP_BUILD) newLobby([{peer: myPeer(), name: myName || "You"}, null, null, null]);
   renderMP(); openMP();
   setTimeout(() => ($("mpname") && !$("mpname").value ? $("mpname") : $("mpcreate") || $("mpname"))?.focus(), 50);
 });
@@ -1125,7 +1158,8 @@ function start(data) {
 window.claude?.hot?.snapshot?.(() => MP ? {} : {G});
 window.claude?.hot?.ready ? window.claude.hot.ready(d => { start(d); showFront(); }) : (start(window.claude?.hot?.data ?? {}), showFront());
 (async () => {
-  try { roomNS = await window.claude?.use?.("room"); } catch (e) { roomNS = null; }
+  // multiplayer only in the LAN build (lan.js) and the GitHub website build (p2p.js)
+  if (MP_BUILD) { try { roomNS = await window.claude?.use?.("room"); } catch (e) { roomNS = null; } }
   roomTried = true;
   if (roomNS) roomNS.onPeers(() => { if ($("mpOv").classList.contains("on") && !MP) renderMP(); });
   renderMP();
