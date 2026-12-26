@@ -6,6 +6,8 @@ A four-player trick-taking card game in the browser, based on the traditional Ch
 
 A web game developed with AI assistance.
 
+**Languages:** English and 中文 (Simplified Chinese). Switch with the language button on the main page or in the game's header; the choice is remembered, and Chinese is picked automatically on Chinese-language devices.
+
 ## How to play
 
 Avoid the hearts and the Q♠ (the pig), win the J♦ (the goat), and watch out for the 10♣ (the doubler).
