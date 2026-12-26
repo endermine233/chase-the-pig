@@ -18,7 +18,7 @@
 html,body{margin:0;height:100%}
 body{display:flex;flex-direction:column;min-height:100dvh}
 main{flex:1;display:flex;flex-direction:column;min-height:0}
-body{background:var(--felt2);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+body{background:var(--felt2);color:var(--ink);font:16px/1.5 Rubik,system-ui,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-x:clip}
 button{font:inherit;cursor:pointer}
 button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .band{padding-inline:max(16px,4vw)}
@@ -45,6 +45,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
 .fbtns{display:grid;gap:calc(10px * var(--s));width:min(calc(340px * var(--s)),100%)}
 .fbtns .btn{min-height:calc(52px * var(--s));font-size:calc(18px * var(--s))}
 .frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.frow1{display:flex;justify-content:center}.frow1 .btn{min-height:calc(40px * var(--s));font-size:calc(15px * var(--s));padding:0 18px}
 .frow .btn{min-height:calc(46px * var(--s));font-size:calc(16px * var(--s))}
 .fnote{font-size:13px;color:var(--soft);margin:0}
 .credits p{color:var(--soft);margin:0 0 12px}
@@ -53,20 +54,23 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
 <div class="front" id="front" role="dialog" aria-modal="true" aria-labelledby="ftitle">
   <div class="fin">
     <div class="fan" aria-hidden="true">
-      <div class="card qs"><span class="lbl">pig</span><span class="r">Q</span><span class="s">♠</span><span class="t">−100</span></div>
+      <div class="card qs"><span class="lbl" data-i18n="f_pig">pig</span><span class="r">Q</span><span class="s">♠</span><span class="t">−100</span></div>
       <div class="card red"><span class="lbl">A♥</span><span class="r">A</span><span class="s">♥</span><span class="t">−50</span></div>
-      <div class="card tc"><span class="lbl">doubler</span><span class="r">10</span><span class="s">♣</span><span class="t">×2</span></div>
-      <div class="card red jd"><span class="lbl">goat</span><span class="r">J</span><span class="s">♦</span><span class="t">+100</span></div>
+      <div class="card tc"><span class="lbl" data-i18n="f_dbl">doubler</span><span class="r">10</span><span class="s">♣</span><span class="t">×2</span></div>
+      <div class="card red jd"><span class="lbl" data-i18n="f_goat">goat</span><span class="r">J</span><span class="s">♦</span><span class="t">+100</span></div>
     </div>
-    <h1 class="ftitle" id="ftitle">Chase the Pig</h1>
-    <p class="ftag">A four-player trick-taking card game. Dodge the hearts and the pig, grab the goat, and watch out for the doubler.</p>
+    <h1 class="ftitle" id="ftitle" data-i18n="title">Chase the Pig</h1>
+    <p class="ftag" data-i18n="ftag">A four-player trick-taking card game. Dodge the hearts and the pig, grab the goat, and watch out for the doubler.</p>
     <div class="fbtns">
       <button class="btn main" id="fcont" hidden>Continue game</button>
       <button class="btn main" id="fai">Start game with AI</button>
-      <button class="btn" id="flobby">Create lobby</button>
+      <button class="btn" id="flobby" data-i18n="flobby">Create lobby</button>
       <div class="frow">
-        <button class="btn" id="frules">Rules</button>
-        <button class="btn" id="fcred">Credits</button>
+        <button class="btn" id="frules" data-i18n="frules">Rules</button>
+        <button class="btn" id="fcred" data-i18n="fcred">Credits</button>
+      </div>
+      <div class="frow1">
+        <button class="btn" id="flang" aria-label="Language">中文</button>
       </div>
     </div>
   </div>
@@ -94,18 +98,19 @@ select option{color:#111}
 }
 </style>
 <header class="band">
-  <h1>Chase the Pig</h1>
+  <h1 data-i18n="title">Chase the Pig</h1>
   <div class="bar">
-    <label for="diff" id="difflab" style="font-size:14px;color:var(--soft)">Opponents</label>
+    <label for="diff" id="difflab" style="font-size:14px;color:var(--soft)" data-i18n="difflab">Opponents</label>
     <select id="diff" aria-label="Opponents">
-      <option value="easy">Easy (rule-based)</option>
-      <option value="normal" selected>Normal (simulates 50 deals)</option>
-      <option value="hard">Hard (simulates 150 deals)</option>
+      <option value="easy" data-i18n="o_easy">Easy (rule-based)</option>
+      <option value="normal" selected data-i18n="o_normal">Normal (simulates 50 deals)</option>
+      <option value="hard" data-i18n="o_hard">Hard (simulates 150 deals)</option>
     </select>
-    <button class="btn" id="hint">Hint</button>
+    <button class="btn" id="hint" data-i18n="hint">Hint</button>
     <button class="btn" id="menu">← Main page</button>
     <button class="btn q" id="rules" aria-label="How to play" title="How to play">?</button>
-    <button class="btn main" id="new">New game</button>
+    <button class="btn" id="lang" aria-label="Language">中文</button>
+    <button class="btn main" id="new" data-i18n="new">New game</button>
   </div>
 </header>
 
@@ -261,30 +266,30 @@ select option{color:#111}
 </style>
 <div class="over" id="credOv" role="dialog" aria-modal="true" aria-labelledby="credT">
 <div class="box credits">
-<div class="rhead"><h2 id="credT">Credits</h2><button class="btn q" data-close aria-label="Close credits">×</button></div>
-<p><strong>Game rules.</strong> Based on Gong Zhu (拱猪, "Chase the Pig"), a traditional Chinese trick-taking card game, played here with this table's house rules: card values, revealing and locked cards, the 3♠ opening lead, the pig-taker leading next, and the −1000 ending.</p>
-<p><strong>Computer players.</strong> Monte Carlo search: before each card they play the hand out across many possible deals and choose the card with the best average result. They also learn your habits as you play solo.</p>
-<p><strong>Design and code.</strong> Built with Claude, made by Anthropic.</p>
-<p><strong>Typeface.</strong> Rubik, from Google Fonts (SIL Open Font License).</p>
+<div class="rhead"><h2 id="credT" data-i18n="credT">Credits</h2><button class="btn q" data-close aria-label="Close credits">×</button></div>
+<p data-i18n="c1"><strong>Game rules.</strong> Based on Gong Zhu (拱猪, "Chase the Pig"), a traditional Chinese trick-taking card game, played here with this table's house rules: card values, revealing and locked cards, the 3♠ opening lead, the pig-taker leading next, and the −1000 ending.</p>
+<p data-i18n="c2"><strong>Computer players.</strong> Monte Carlo search: before each card they play the hand out across many possible deals and choose the card with the best average result. They also learn your habits as you play solo.</p>
+<p data-i18n="c3"><strong>Design and code.</strong> Built with Claude, made by Anthropic.</p>
+<p data-i18n="c4"><strong>Typeface.</strong> Rubik, from Google Fonts (SIL Open Font License).</p>
 </div>
 </div>
 <div class="over" id="mpOv" role="dialog" aria-modal="true" aria-labelledby="mpT">
 <div class="box">
-<div class="rhead"><h2 id="mpT">Lobby</h2><button class="btn q" data-close aria-label="Close">×</button></div>
+<div class="rhead"><h2 id="mpT" data-i18n="mpT">Lobby</h2><button class="btn q" data-close aria-label="Close">×</button></div>
 <div id="mpBody"><p>Connecting…</p></div>
 </div>
 </div>
 <div class="over" id="rulesOv" role="dialog" aria-modal="true" aria-labelledby="rulesT">
 <div class="box rbox">
-<div class="rhead"><h2 id="rulesT">How to play</h2><button class="btn q" id="rclose" data-close aria-label="Close rules">×</button></div>
+<div class="rhead"><h2 id="rulesT" data-i18n="rulesT">How to play</h2><button class="btn q" id="rclose" data-close aria-label="Close rules">×</button></div>
 <section class="rules">
   <div>
-    <h2>Card values</h2>
+    <h2 data-i18n="r_vh">Card values</h2>
     <div class="val" id="vals"></div>
   </div>
   <div>
-    <h2>How a hand works</h2>
-    <ul>
+    <h2 data-i18n="r_hh">How a hand works</h2>
+    <ul data-i18n="r_hul">
       <li>Each player gets 13 cards. In the first hand, whoever holds the 3♠ leads. After that, <strong>whoever took the Q♠ leads the next hand</strong>, with any card.</li>
       <li>You must follow the suit that was led if you can. If you can't, play anything, which is your chance to dump bad cards.</li>
       <li>The highest card of the led suit wins the trick (ace high), and the winner leads next.</li>
@@ -294,17 +299,17 @@ select option{color:#111}
     </ul>
   </div>
   <div>
-    <h2>Revealing before play</h2>
-    <p>Before each hand, whoever holds the A♥, J♦, Q♠ or 10♣ may reveal it, which doubles its value: the <strong>Q♠ becomes −200</strong>, the <strong>J♦ +200</strong>, and the <strong>10♣ multiplies by ×4</strong>. Everyone sees who holds a revealed card until it's played.</p>
-    <p><strong>If three of the four are revealed, the fourth must be revealed too</strong>, by whoever holds it. Everyone chooses at the same time, so this is applied once all choices are in.</p>
-    <p><strong>A revealed Q♠, J♦ or 10♣ is locked</strong> until its suit has been led once and that trick is over: you can't lead it, follow with it or dump it before then, unless it's your only legal card. A revealed A♥ can be played any time.</p>
-    <p>A revealed <strong>A♥ doubles every heart</strong>: the A♥ becomes −100 and all 13 hearts together are worth −400 (+400 if one player takes them all).</p>
-    <p>Opponents decide by playing the hand out hundreds of times with and without each reveal. Your reveal buttons show the same estimate.</p>
+    <h2 data-i18n="r_rh">Revealing before play</h2>
+    <p data-i18n="r_r1">Before each hand, whoever holds the A♥, J♦, Q♠ or 10♣ may reveal it, which doubles its value: the <strong>Q♠ becomes −200</strong>, the <strong>J♦ +200</strong>, and the <strong>10♣ multiplies by ×4</strong>. Everyone sees who holds a revealed card until it's played.</p>
+    <p data-i18n="r_r2"><strong>If three of the four are revealed, the fourth must be revealed too</strong>, by whoever holds it. Everyone chooses at the same time, so this is applied once all choices are in.</p>
+    <p data-i18n="r_r3"><strong>A revealed Q♠, J♦ or 10♣ is locked</strong> until its suit has been led once and that trick is over: you can't lead it, follow with it or dump it before then, unless it's your only legal card. A revealed A♥ can be played any time.</p>
+    <p data-i18n="r_r4">A revealed <strong>A♥ doubles every heart</strong>: the A♥ becomes −100 and all 13 hearts together are worth −400 (+400 if one player takes them all).</p>
+    <p data-i18n="r_r5">Opponents decide by playing the hand out hundreds of times with and without each reveal. Your reveal buttons show the same estimate.</p>
   </div>
   <div>
-    <h2>How the opponents think</h2>
-    <p>On Normal and Hard, before each card, an opponent deals the cards it can't see to the other players in many possible ways. It only deals cards that fit what it has seen, such as which suits a player has run out of. It plays each of those deals to the end and picks the card with the best average result.</p>
-    <p>It also learns your habits from each choice you make, such as whether you duck or take tricks and what you dump. After about 15 of your choices, it uses them to predict your plays. That record stays in this browser only.</p>
+    <h2 data-i18n="r_ah">How the opponents think</h2>
+    <p data-i18n="r_a1">On Normal and Hard, before each card, an opponent deals the cards it can't see to the other players in many possible ways. It only deals cards that fit what it has seen, such as which suits a player has run out of. It plays each of those deals to the end and picks the card with the best average result.</p>
+    <p data-i18n="r_a2">It also learns your habits from each choice you make, such as whether you duck or take tricks and what you dump. After about 15 of your choices, it uses them to predict your plays. That record stays in this browser only.</p>
   </div>
 </section>
 </div>
@@ -312,6 +317,49 @@ select option{color:#111}
 
 <script>
 {
+/* ---------------- language ---------------- */
+let LANG = "en";
+try { LANG = localStorage.getItem("chase-the-pig-lang") || (/^zh/i.test(navigator.language || "") ? "zh" : "en"); } catch (e) {}
+const L = (en, zh) => LANG === "zh" ? zh : en;
+const NAMES_ZH = ["你", "西家", "北家", "东家"];
+const LNAME_ZH = {easy: "简单", normal: "普通", hard: "困难"};
+const SUITNAME = {S: ["spades", "黑桃"], H: ["hearts", "红桃"], D: ["diamonds", "方块"], C: ["clubs", "梅花"]};
+/* Chinese for the page's fixed text; the English stays in the HTML */
+const ZH = {
+  f_pig: "猪", f_dbl: "变压器", f_goat: "羊", title: "拱猪",
+  ftag: "四人吃墩纸牌游戏。躲开红桃和猪，抢到羊，小心变压器。",
+  flobby: "创建大厅", frules: "规则", fcred: "制作信息",
+  difflab: "对手", o_easy: "简单（规则型）", o_normal: "普通（模拟 50 局）", o_hard: "困难（模拟 150 局）",
+  hint: "提示", new: "新游戏", credT: "制作信息", mpT: "大厅", rulesT: "玩法",
+  c1: "<strong>游戏规则。</strong>基于中国传统吃墩纸牌游戏拱猪（Gong Zhu），并采用本桌的规则：牌值、亮牌与锁牌、由持 3♠ 者首出、拿到猪的玩家下一局首出，以及 −1000 分结束。",
+  c2: "<strong>电脑玩家。</strong>蒙特卡洛搜索：每出一张牌前，它们会在许多可能的发牌情况下把这一局打完，选出平均结果最好的牌。单人游戏时，它们还会学习你的出牌习惯。",
+  c3: "<strong>设计与代码。</strong>由 Anthropic 的 Claude 制作。",
+  c4: "<strong>字体。</strong>Rubik，来自 Google Fonts（SIL 开源字体许可证）。",
+  r_vh: "牌值", r_hh: "一局怎么打", r_rh: "开局前亮牌", r_ah: "对手如何思考",
+  r_hul: "<li>每人 13 张牌。第一局由持有 3♠ 的玩家首出，之后<strong>由上一局拿到 Q♠ 的玩家首出</strong>，可出任意一张。</li>" +
+    "<li>有首出花色的牌就必须跟出；没有的话可以出任意牌，这是垫掉坏牌的机会。</li>" +
+    "<li>首出花色中最大的牌赢得这一墩（A 最大），赢家下一墩首出。</li>" +
+    "<li><strong>拿下全部 13 张红桃</strong>，红桃就算 +200 而不是 −200。</li>" +
+    "<li>一局内<strong>拿下全部红桃及 Q♠、J♦、10♣</strong>，当场获胜。</li>" +
+    "<li>分数在各局间累计。游戏有两种结束方式：有玩家达到 <strong>−1000</strong> 分则该玩家输，<strong>其他人都赢</strong>；或有玩家在一局内拿下全部红桃及 Q♠、J♦、10♣，<strong>独自获胜</strong>。</li>",
+  r_r1: "每局开始前，持有 A♥、J♦、Q♠ 或 10♣ 的玩家可以亮出该牌，使其分值翻倍：<strong>Q♠ 变为 −200</strong>，<strong>J♦ 变为 +200</strong>，<strong>10♣ 变为 ×4</strong>。亮出的牌在打出前所有人都能看到在谁手里。",
+  r_r2: "<strong>如果四张中有三张被亮出，第四张也必须亮出</strong>，由持有者亮。所有人同时选择，因此在大家都选完后才执行。",
+  r_r3: "<strong>亮出的 Q♠、J♦ 或 10♣ 会被锁定</strong>，直到该花色被首出一轮且该墩结束：在此之前不能首出、跟出或垫出它，除非它是你唯一能出的牌。亮出的 A♥ 随时可以出。",
+  r_r4: "亮出的 <strong>A♥ 使所有红桃翻倍</strong>：A♥ 变为 −100，13 张红桃合计 −400（若被一人全部拿下则 +400）。",
+  r_r5: "对手会把这一局在亮牌与不亮牌两种情况下各模拟数百次来做决定。你的亮牌按钮显示的是同样的估算。",
+  r_a1: "在普通和困难难度下，每出一张牌前，对手会把它看不到的牌以许多可能的方式分给其他玩家，只采用与已知信息相符的分法（例如某玩家已经没有哪种花色）。它把每种情况打到底，选平均结果最好的牌。",
+  r_a2: "它还会从你的每次选择中学习你的习惯，例如你是躲墩还是吃墩、喜欢垫什么牌。大约 15 次选择后，它会用这些来预测你的出牌。这些记录只保存在这个浏览器里。"
+};
+const EN_TXT = {};
+document.querySelectorAll("[data-i18n]").forEach(el => { EN_TXT[el.dataset.i18n] = el.innerHTML; });
+function applyLang() {
+  document.documentElement.lang = LANG === "zh" ? "zh-CN" : "en";
+  document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.dataset.i18n; el.innerHTML = LANG === "zh" && ZH[k] ? ZH[k] : EN_TXT[k]; });
+  for (const id of ["lang", "flang"]) { const b = document.getElementById(id); if (b) b.textContent = LANG === "zh" ? "English" : "中文"; }
+  document.title = L("Chase the Pig", "拱猪");
+}
+applyLang();
+
 /* ---------------- engine ---------------- */
 const SUITS = "SHDC", RANKS = "23456789TJQKA";
 const DECK = [...SUITS].flatMap(s => [...RANKS].map(r => r + s));
@@ -580,7 +628,8 @@ const human = p => !!(G.seats && G.seats[p] && !G.seats[p].ai);
 const isAI = p => !!(G.seats && G.seats[p] && G.seats[p].ai);
 const LEVELS = ["easy", "normal", "hard"], LNAME = {easy: "Easy", normal: "Normal", hard: "Hard"};
 const levelOf = p => MP ? (G.seats[p] && G.seats[p].level) || "normal" : diffSel.value;
-const nm = p => p === ME ? "You" : human(p) ? G.seats[p].name : MP ? `Computer ${"ABCD"[p]}` : NAMES[p];
+const nm = p => p === ME ? L("You", "你") : human(p) ? G.seats[p].name : MP ? L(`Computer ${"ABCD"[p]}`, `电脑 ${"ABCD"[p]}`) : L(NAMES[p], NAMES_ZH[p]);
+const lname = l => L(LNAME[l], LNAME_ZH[l]);
 const Nm = p => nm(p);                             // sentence-start form (same text)
 
 function deal() {
@@ -730,7 +779,7 @@ function cardHTML(c, cls = "", tag = "div", extra = "") {
   const t = c === "TC" ? "×" + tcMult() : (c === "QS" || c === "JD" || su(c) === "H") && cardVal(c) ? fmt(cardVal(c)) : "";
   if (c in R.rev) cls += " rv";
   const sp = c === "QS" ? " qs" : c === "JD" ? " jd" : c === "TC" ? " tc" : "";
-  return `<${tag} class="card${red ? " red" : ""}${sp} ${cls}" data-c="${c}" ${extra} aria-label="${lab(c)} of ${({S: "spades", H: "hearts", D: "diamonds", C: "clubs"})[su(c)]}"><span class="r">${lab(c)}</span><span class="s">${SYM[su(c)]}</span>${t ? `<span class="t">${t}</span>` : ""}</${tag}>`;
+  return `<${tag} class="card${red ? " red" : ""}${sp} ${cls}" data-c="${c}" ${extra} aria-label="${L(`${lab(c)} of ${SUITNAME[su(c)][0]}`, `${SUITNAME[su(c)][1]} ${lab(c)}`)}"><span class="r">${lab(c)}</span><span class="s">${SYM[su(c)]}</span>${t ? `<span class="t">${t}</span>` : ""}</${tag}>`;
 }
 function chips(pile) {
   const h = pile.filter(c => su(c) === "H").length, out = [];
@@ -743,22 +792,22 @@ function chips(pile) {
 const fmt = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
 function shown(p) {
   return Object.entries(G.rev).filter(([c, q]) => +q === p && !G.played.includes(c))
-    .map(([c]) => `<span class="chip rvc${su(c) === "H" || su(c) === "D" ? " r" : ""}">shows ${RNAME[c]}</span>`).join("");
+    .map(([c]) => `<span class="chip rvc${su(c) === "H" || su(c) === "D" ? " r" : ""}">${L(`shows ${RNAME[c]}`, `亮出 ${RNAME[c]}`)}</span>`).join("");
 }
 function seatHTML(p, bottom) {
-  if (G.phase === "lobby" && !G.seats[p]) return `<div class="nm open">Open seat</div><div class="tot">waiting for a player</div>` +
-    (MP && isHost() ? `<button class="sbtn" data-addai="${p}">Add AI</button>` : "");
+  if (G.phase === "lobby" && !G.seats[p]) return `<div class="nm open">${L("Open seat", "空位")}</div><div class="tot">${L("waiting for a player", "等待玩家加入")}</div>` +
+    (MP && isHost() ? `<button class="sbtn" data-addai="${p}">${L("Add AI", "添加电脑")}</button>` : "");
   if (G.phase === "lobby" && isAI(p)) return `<div class="nm">${esc(nm(p))}</div>` + (isHost()
-    ? `<div class="srow"><button class="sbtn" data-lvl="${p}" aria-label="Difficulty: ${LNAME[levelOf(p)]}. Tap to change">${LNAME[levelOf(p)]}</button><button class="sbtn" data-rmai="${p}">Remove</button></div>`
-    : `<div class="tot">${LNAME[levelOf(p)]} AI</div>`);
+    ? `<div class="srow"><button class="sbtn" data-lvl="${p}" aria-label="${L(`Difficulty: ${lname(levelOf(p))}. Tap to change`, `难度：${lname(levelOf(p))}，点击切换`)}">${lname(levelOf(p))}</button><button class="sbtn" data-rmai="${p}">${L("Remove", "移除")}</button></div>`
+    : `<div class="tot">${L(`${lname(levelOf(p))} AI`, `${lname(levelOf(p))}电脑`)}</div>`);
   const sc = scorePile(G.piles[p]), n = dealing ? Math.min(dealtTo[p], G.hands[p].length) : G.hands[p].length, cls = sc < 0 ? "neg" : sc > 0 ? "pos" : "";
-  const tag = MP && isAI(p) ? ` <small class="bot">${LNAME[levelOf(p)]}</small>` : "";
-  const label = MP && human(p) ? esc(G.seats[p].name) + (p === ME ? ` <small class="bot">(you)</small>` : "") : esc(nm(p));
-  const name = `<div class="nm">${label}${tag}</div><div class="tot">Total ${fmt(G.totals[p])}</div>`;
+  const tag = MP && isAI(p) ? ` <small class="bot">${lname(levelOf(p))}</small>` : "";
+  const label = MP && human(p) ? esc(G.seats[p].name) + (p === ME ? ` <small class="bot">${L("(you)", "（你）")}</small>` : "") : esc(nm(p));
+  const name = `<div class="nm">${label}${tag}</div><div class="tot">${L("Total", "总分")} ${fmt(G.totals[p])}</div>`;
   if (bottom) return `<div>${name}</div><div class="pts ${cls}">${fmt(sc)}</div><div class="chips">${shown(p)}${chips(G.piles[p])}</div>`;
   return `${name}<div class="backs" aria-label="${n} cards">${"<i></i>".repeat(n)}</div><div class="pts ${cls}">${fmt(sc)}</div><div class="chips">${shown(p)}${chips(G.piles[p])}</div>`;
 }
-const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a.at(-1);
+const list = a => a.length < 2 ? a.join("") : LANG === "zh" ? a.join("、") : a.slice(0, -1).join(", ") + " and " + a.at(-1);
 let bcastT = null;
 function render() {
   ME = G.seats ? seatOf(myPeer()) : 0;
@@ -771,59 +820,63 @@ function render() {
     const e = G.trick.find(x => x[0] === p);
     return `<div class="slot s${pos(p)}">${e ? cardHTML(e[1], G.lastWin === p ? "win" : "") : ""}</div>`;
   }).join("");
-  const led = G.phase === "lobby" ? "Lobby" : G.phase === "reveal" ? `Hand ${G.handNo}<br>${esc(nm(G.leader))} lead${G.leader === ME ? "" : "s"}` : G.trick.length && G.trick.length < 4 ? `${SYM[su(G.trick[0][1])]} led` : `Hand ${G.handNo}`;
+  const handN = L(`Hand ${G.handNo}`, `第 ${G.handNo} 局`);
+  const led = G.phase === "lobby" ? L("Lobby", "大厅") : G.phase === "reveal" ? `${handN}<br>${esc(nm(G.leader))}${L(` lead${G.leader === ME ? "" : "s"}`, " 首出")}` : G.trick.length && G.trick.length < 4 ? L(`${SYM[su(G.trick[0][1])]} led`, `首出 ${SYM[su(G.trick[0][1])]}`) : handN;
   $("center").innerHTML = slots + `<div class="msg">${led}</div>`;
 
   let status = "";
   if (G.phase === "play" && G.played.length < 4 && G.lastWin === null) {
-    const r = Object.entries(G.rev).map(([c, q]) => `${nm(+q)} revealed ${RNAME[c]}${c === G.forced ? " (required: the other three were revealed)" : ""}`);
-    status = (r.length ? r.join(" · ") : "Nobody revealed a card") + ". ";
+    const r = Object.entries(G.rev).map(([c, q]) => L(`${nm(+q)} revealed ${RNAME[c]}${c === G.forced ? " (required: the other three were revealed)" : ""}`, `${nm(+q)} 亮出 ${RNAME[c]}${c === G.forced ? "（必亮：其他三张已亮出）" : ""}`));
+    status = (r.length ? r.join(" · ") : L("Nobody revealed a card", "无人亮牌")) + L(". ", "。");
   }
   if (G.phase === "play") {
-    if (G.lastWin !== null) status = `${nm(G.lastWin)} ${G.lastWin === ME ? "take" : "takes"} the trick`;
+    if (G.lastWin !== null) status = L(`${nm(G.lastWin)} ${G.lastWin === ME ? "take" : "takes"} the trick`, `${nm(G.lastWin)}赢得这一墩`);
     else if (t === ME) {
       const can = G.trick.length && G.hands[ME].some(c => su(c) === su(G.trick[0][1]));
-      status += !G.trick.length ? "Your lead: play any card" : can ? `Your turn: follow ${SYM[su(G.trick[0][1])]}` : `You're out of ${SYM[su(G.trick[0][1])]}, so dump anything`;
+      const ls = G.trick.length ? SYM[su(G.trick[0][1])] : "";
+      status += !G.trick.length ? L("Your lead: play any card", "轮到你首出：可出任意一张") : can ? L(`Your turn: follow ${ls}`, `轮到你：跟出 ${ls}`) : L(`You're out of ${ls}, so dump anything`, `你没有 ${ls} 了，可以垫任意一张`);
       const lk = G.hands[ME].filter(c => locked(c, G.done ?? "SHDC"));
-      if (lk.length) status += ` · ${lk.map(c => RNAME[c]).join(", ")} locked until ${[...new Set(lk.map(c => SYM[su(c)]))].join("/")} has been led once`;
-    } else status += human(t) ? `Waiting for ${nm(t)}…` : `${nm(t)} is thinking…`;
+      if (lk.length) { const ln = lk.map(c => RNAME[c]).join(L(", ", "、")), lsu = [...new Set(lk.map(c => SYM[su(c)]))].join("/");
+        status += L(` · ${ln} locked until ${lsu} has been led once`, ` · ${ln} 已锁定，需等 ${lsu} 首轮出完`); }
+    } else status += human(t) ? L(`Waiting for ${nm(t)}…`, `等待 ${nm(t)}…`) : L(`${nm(t)} is thinking…`, `${nm(t)} 思考中…`);
   }
   if (G.phase === "lobby") {
-    const hostName = MP && seatOf(MP.hostPeer) >= 0 ? G.seats[seatOf(MP.hostPeer)].name : "the host";
-    status = !MP ? "" : isHost() ? (G.seats.every(Boolean) ? "Everyone's seated. Start when you're ready." : "Waiting for players. Start when everyone has joined.") : `Waiting for ${hostName} to start the game…`;
+    const hostName = MP && seatOf(MP.hostPeer) >= 0 ? G.seats[seatOf(MP.hostPeer)].name : L("the host", "房主");
+    status = !MP ? "" : isHost() ? (G.seats.every(Boolean) ? L("Everyone's seated. Start when you're ready.", "所有人已就座，准备好就可以开始。") : L("Waiting for players. Start when everyone has joined.", "等待玩家加入，人齐后开始。")) : L(`Waiting for ${hostName} to start the game…`, `等待 ${hostName} 开始游戏…`);
   }
-  if (ME < 0 && G.phase !== "over" && G.phase !== "lobby") status = "You're watching this table. A seat opens when a player leaves.";
-  if (dealing) status = "Dealing…";
+  if (ME < 0 && G.phase !== "over" && G.phase !== "lobby") status = L("You're watching this table. A seat opens when a player leaves.", "你正在观战。有玩家离开时会空出座位。");
+  if (dealing) status = L("Dealing…", "发牌中…");
   $("status").textContent = status;
 
   const rp = $("reveal");
   if (G.phase === "lobby" && !MP) {
-    rp.innerHTML = `<div class="rvh">Online lobby</div><p class="rvn">Create a table or join one to play with friends.</p><div class="mprow"><button class="btn main" id="mpopen3">Open lobby</button><button class="btn" data-home>Back to main page</button></div>`;
+    rp.innerHTML = `<div class="rvh">${L("Online lobby", "联机大厅")}</div><p class="rvn">${L("Create a table or join one to play with friends.", "创建或加入牌桌，与朋友一起玩。")}</p><div class="mprow"><button class="btn main" id="mpopen3">${L("Open lobby", "打开大厅")}</button><button class="btn" data-home>${L("Back to main page", "返回主页")}</button></div>`;
     rp.hidden = false;
   } else if (G.phase === "lobby") {
     const people = [0, 1, 2, 3].filter(human).length, ais = [0, 1, 2, 3].filter(isAI).length, open = 4 - people - ais;
-    rp.innerHTML = `<div class="rvh">Table ${esc(MP ? MP.code : "")}: ${people} ${people === 1 ? "player" : "players"}${ais ? `, ${ais} AI` : ""}</div>` +
-      `<p class="rvn">${open ? (isHost() ? `Fill the ${open} open ${open === 1 ? "seat" : "seats"} with friends or tap Add AI to start.` : `${open} open ${open === 1 ? "seat" : "seats"} left.`) : "All four seats are filled."}</p>` +
-      `<div class="mprow">${isHost() ? `<button class="btn main" id="startgame"${open ? " disabled" : ""}>Start game</button>` : ""}<button class="btn" data-home>Back to main page</button></div>`;
+    const code = esc(MP ? MP.code : "");
+    rp.innerHTML = `<div class="rvh">${L(`Table ${code}: ${people} ${people === 1 ? "player" : "players"}${ais ? `, ${ais} AI` : ""}`, `牌桌 ${code}：${people} 名玩家${ais ? `，${ais} 个电脑` : ""}`)}</div>` +
+      `<p class="rvn">${open ? (isHost() ? L(`Fill the ${open} open ${open === 1 ? "seat" : "seats"} with friends or tap Add AI to start.`, `还有 ${open} 个空位：等朋友加入，或点击「添加电脑」后开始。`) : L(`${open} open ${open === 1 ? "seat" : "seats"} left.`, `还剩 ${open} 个空位。`)) : L("All four seats are filled.", "四个座位已满。")}</p>` +
+      `<div class="mprow">${isHost() ? `<button class="btn main" id="startgame"${open ? " disabled" : ""}>${L("Start game", "开始游戏")}</button>` : ""}<button class="btn" data-home>${L("Back to main page", "返回主页")}</button></div>`;
     rp.hidden = false;
   } else if (G.phase === "reveal" && ME >= 0) {
     const mine = REVEALABLE.filter(c => G.hands[ME].includes(c)), ready = G.ready[ME];
     const others = [0, 1, 2, 3].filter(p => p !== ME && human(p) && !G.ready[p]).map(nm);
-    const what = {AH: "all hearts ×2", JD: "+200", QS: "−200", TC: "×4"};
-    rp.innerHTML = `<div class="rvh">Before play: reveal cards to double them</div>` +
+    const what = {AH: L("all hearts ×2", "所有红桃 ×2"), JD: "+200", QS: "−200", TC: "×4"};
+    rp.innerHTML = `<div class="rvh">${L("Before play: reveal cards to double them", "开局前：亮牌可使其分值翻倍")}</div>` +
       (mine.length ? `<div class="rvb">${mine.map(c => {
         const g = revealHint?.[c];
-        const adv = g === undefined ? "simulating…" : `${fmt(Math.round(g))} expected · ${g > 2 ? "reveal" : "keep hidden"}`;
+        const adv = g === undefined ? L("simulating…", "模拟中…") : L(`${fmt(Math.round(g))} expected · ${g > 2 ? "reveal" : "keep hidden"}`, `预计 ${fmt(Math.round(g))} · ${g > 2 ? "建议亮牌" : "建议不亮"}`);
         return `<button class="rvbtn${myPicks.includes(c) ? " on" : ""}" data-r="${c}" aria-pressed="${myPicks.includes(c)}"${ready ? " disabled" : ""}><b>${RNAME[c]}</b> <span>${what[c]}</span><small>${adv}</small></button>`;
-      }).join("")}</div>` : `<p class="rvn">You hold none of A♥, J♦, Q♠ or 10♣ this hand.</p>`) +
-      (ready ? `<p class="rvn">Waiting for ${esc(list(others)) || "the table"}…</p>`
-             : `<button class="btn main" id="go">${others.length ? "I'm ready" : "Start hand"}</button>`);
+      }).join("")}</div>` : `<p class="rvn">${L("You hold none of A♥, J♦, Q♠ or 10♣ this hand.", "本局你没有 A♥、J♦、Q♠ 或 10♣。")}</p>`) +
+      (ready ? `<p class="rvn">${L(`Waiting for ${esc(list(others)) || "the table"}…`, `等待 ${esc(list(others)) || "其他玩家"}…`)}</p>`
+             : `<button class="btn main" id="go">${others.length ? L("I'm ready", "我准备好了") : L("Start hand", "开始本局")}</button>`);
     rp.hidden = false;
   } else rp.hidden = true;
   if (dealing) rp.hidden = true;
   $("learn").innerHTML = MP ? "" : prof.n >= 15
-    ? `Opponents are using ${prof.n} of your past choices to predict you <button id="forget">Forget</button>`
-    : `Opponents are learning your style: ${prof.n} of 15 choices`;
+    ? L(`Opponents are using ${prof.n} of your past choices to predict you <button id="forget">Forget</button>`, `对手正在用你过去的 ${prof.n} 次选择预测你的出牌 <button id="forget">忘记</button>`)
+    : L(`Opponents are learning your style: ${prof.n} of 15 choices`, `对手正在学习你的风格：已记录 ${prof.n}/15 次选择`);
 
   const myHand = ME >= 0 ? G.hands[ME] : [];
   const legalSet = G.phase === "play" && t === ME && G.lastWin === null ? new Set(legal(myHand, G.trick, G.done ?? "SHDC")) : new Set();
@@ -844,30 +897,32 @@ function render() {
     let head, sub, btn;
     if (G.phase === "summary") {
       const best = s.indexOf(Math.max(...s));
-      head = `Hand ${G.handNo} done`;
-      sub = `${esc(nm(best))} had the best score this hand. ${esc(nm(G.pig))} took the pig, so ${G.pig === ME ? "you lead" : "they lead"} the next hand.`;
-      btn = `<button class="btn main" id="next">Deal next hand</button>`;
+      head = L(`Hand ${G.handNo} done`, `第 ${G.handNo} 局结束`);
+      sub = L(`${esc(nm(best))} had the best score this hand. ${esc(nm(G.pig))} took the pig, so ${G.pig === ME ? "you lead" : "they lead"} the next hand.`,
+              `本局 ${esc(nm(best))} 得分最高。${esc(nm(G.pig))}拿到了猪，下一局由${G.pig === ME ? "你" : "其"}首出。`);
+      btn = `<button class="btn main" id="next">${L("Deal next hand", "发下一局")}</button>`;
     } else {
       if (G.instant) {
-        head = G.winner === ME ? "You win!" : `${esc(nm(G.winner))} wins`;
-        sub = `${esc(nm(G.winner))} took every heart plus Q♠, J♦ and 10♣ in one hand, which wins on the spot.`;
+        head = G.winner === ME ? L("You win!", "你赢了！") : L(`${esc(nm(G.winner))} wins`, `${esc(nm(G.winner))} 获胜`);
+        sub = L(`${esc(nm(G.winner))} took every heart plus Q♠, J♦ and 10♣ in one hand, which wins on the spot.`, `${esc(nm(G.winner))} 在一局内拿下全部红桃及 Q♠、J♦、10♣，当场获胜。`);
       } else {
         const winners = [0, 1, 2, 3].filter(p => !G.losers.includes(p));
-        head = ME < 0 ? "Game over" : G.losers.includes(ME) ? "You lose" : "You win!";
-        sub = esc(`${list(G.losers.map(nm))} reached −1000 and ${G.losers.length > 1 || G.losers[0] === ME ? "lose" : "loses"}. ` +
-          `${list(winners.map(nm))} ${winners.length > 1 ? "all win" : winners[0] === ME ? "win" : "wins"}.`);
+        head = ME < 0 ? L("Game over", "游戏结束") : G.losers.includes(ME) ? L("You lose", "你输了") : L("You win!", "你赢了！");
+        sub = esc(L(`${list(G.losers.map(nm))} reached −1000 and ${G.losers.length > 1 || G.losers[0] === ME ? "lose" : "loses"}. ` +
+          `${list(winners.map(nm))} ${winners.length > 1 ? "all win" : winners[0] === ME ? "win" : "wins"}.`,
+          `${list(G.losers.map(nm))} 达到 −1000 分，输掉比赛。${list(winners.map(nm))} 获胜。`));
       }
-      btn = !MP || isHost() ? `<button class="btn main" id="again">${MP ? "Back to lobby" : "Play again"}</button>` : `<p class="rvn">Waiting for the host to start another game…</p>`;
+      btn = !MP || isHost() ? `<button class="btn main" id="again">${MP ? L("Back to lobby", "返回大厅") : L("Play again", "再玩一局")}</button>` : `<p class="rvn">${L("Waiting for the host to start another game…", "等待房主开始新一局…")}</p>`;
     }
-    $("box").innerHTML = `<h2>${head}</h2><p>${sub}${Object.keys(G.rev).length ? "<br>Revealed: " + esc(Object.entries(G.rev).map(([c, q]) => `${RNAME[c]} (${nm(+q)})`).join(", ")) : ""}</p><div class="rows">${order.map(p => `<div class="row${G.phase === "over" ? (G.instant ? (p === G.winner ? " top" : "") : (G.losers.includes(p) ? " lost" : " top")) : (p === order[0] ? " top" : "")}"><div><b style="font-size:16px">${esc(nm(p))}</b><small>${G.piles[p].filter(c => su(c) === "H").length} hearts${G.piles[p].includes("QS") ? " · Q♠" : ""}${G.piles[p].includes("JD") ? " · J♦" : ""}${G.piles[p].includes("TC") ? " · 10♣" : ""}</small></div><div class="t">this hand<br><b style="font-size:16px">${fmt(s[p])}</b></div><div class="t">total<br><b>${fmt(G.totals[p])}</b></div></div>`).join("")}</div>${btn}`;
+    $("box").innerHTML = `<h2>${head}</h2><p>${sub}${Object.keys(G.rev).length ? "<br>" + L("Revealed: ", "亮牌：") + esc(Object.entries(G.rev).map(([c, q]) => L(`${RNAME[c]} (${nm(+q)})`, `${RNAME[c]}（${nm(+q)}）`)).join(L(", ", "、"))) : ""}</p><div class="rows">${order.map(p => `<div class="row${G.phase === "over" ? (G.instant ? (p === G.winner ? " top" : "") : (G.losers.includes(p) ? " lost" : " top")) : (p === order[0] ? " top" : "")}"><div><b style="font-size:16px">${esc(nm(p))}</b><small>${L(`${G.piles[p].filter(c => su(c) === "H").length} hearts`, `${G.piles[p].filter(c => su(c) === "H").length} 张红桃`)}${G.piles[p].includes("QS") ? " · Q♠" : ""}${G.piles[p].includes("JD") ? " · J♦" : ""}${G.piles[p].includes("TC") ? " · 10♣" : ""}</small></div><div class="t">${L("this hand", "本局")}<br><b style="font-size:16px">${fmt(s[p])}</b></div><div class="t">${L("total", "总分")}<br><b>${fmt(G.totals[p])}</b></div></div>`).join("")}</div>${btn}`;
     if (!ov.classList.contains("on")) { ov.classList.add("on"); setTimeout(() => ($("next") || $("again"))?.focus(), 30); }
   } else ov.classList.remove("on");
 
   // solo-only controls: hidden at multiplayer tables
   for (const id of ["diff", "difflab", "hint"]) $(id).hidden = !!MP;
-  $("menu").textContent = MP ? "← Leave table" : "← Main page";
+  $("menu").textContent = MP ? L("← Leave table", "← 离开牌桌") : L("← Main page", "← 主页");
   $("new").disabled = !isHost();
-  $("new").title = isHost() ? "" : "Only the table's host can restart the game";
+  $("new").title = isHost() ? "" : L("Only the table's host can restart the game", "只有房主可以重新开始");
   renderBar();
   maybeRevealHint();
   if (G.dealId && G.dealId !== seenDeal) {
@@ -926,8 +981,8 @@ function bcast() {
 function mpFail(err) {
   const code = err && err.code;
   mpMsg = code === "not_permitted"
-    ? "Your access to this page doesn't allow sending moves. Ask the page's owner to give you Contributor (or Editor) access."
-    : "Lost contact with the table. Check your connection.";
+    ? L("Your access to this page doesn't allow sending moves. Ask the page's owner to give you Contributor (or Editor) access.", "你对此页面的权限不能出牌。请页面所有者给你「贡献者」或「编辑者」权限。")
+    : L("Lost contact with the table. Check your connection.", "与牌桌的连接中断。请检查网络连接。");
   renderMP();
 }
 const CODE_CH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -940,15 +995,15 @@ async function getMyPeer() {
   return null;
 }
 async function enterTable(code, host) {
-  mpMsg = host ? "Opening a table…" : "Joining…"; renderMP();
+  mpMsg = host ? L("Opening a table…", "正在创建牌桌…") : L("Joining…", "正在加入…"); renderMP();
   let room;
   try { room = await roomNS.join("pig-" + code.toLowerCase()); }
-  catch (e) { mpMsg = "Couldn't open that table. Try again in a moment."; renderMP(); return; }
+  catch (e) { mpMsg = L("Couldn't open that table. Try again in a moment.", "无法打开该牌桌，请稍后再试。"); renderMP(); return; }
   const peer = await getMyPeer();
-  if (!peer) { mpMsg = "Couldn't connect to other players."; renderMP(); return; }
+  if (!peer) { mpMsg = L("Couldn't connect to other players.", "无法连接其他玩家。"); renderMP(); return; }
   if (!host && room._isHub && room._isHub()) {      // internet version: nobody holds that code
     try { await room.leave(); } catch (e) {}
-    mpMsg = `No table found with code ${code}. Check the code with the host.`; renderMP(); return;
+    mpMsg = L(`No table found with code ${code}. Check the code with the host.`, `找不到代码为 ${code} 的牌桌。请向房主确认代码。`); renderMP(); return;
   }
   MP = {room, code, host, epoch: host ? 1 : 0, myPeer: peer, hostPeer: host ? peer : null, lastHeard: Date.now(), offs: []};
   MP.offs.push(room.on("act", m => { if (MP && MP.host) applyAct(m.data, m.peer); }));
@@ -1026,9 +1081,10 @@ function renderBar() {
   if (!MP) { b.hidden = true; return; }
   const people = G.seats ? [0, 1, 2, 3].filter(human).length : 0;
   b.hidden = false;
-  b.innerHTML = `<span>Table <b>${esc(MP.code)}</b> · ${people} ${people === 1 ? "person" : "people"} · ${MP.host ? "you're the host" : "host: " + esc(G.seats && seatOf(MP.hostPeer) >= 0 ? G.seats[seatOf(MP.hostPeer)].name : "…")}</span>` +
-    (MP.hostGone ? ` <button class="btn main" id="takeover">The host left: take over</button>` : "") +
-    ` <button class="btn" id="mpopen2">Table</button>`;
+  const hostNm = esc(G.seats && seatOf(MP.hostPeer) >= 0 ? G.seats[seatOf(MP.hostPeer)].name : "…");
+  b.innerHTML = `<span>${L(`Table <b>${esc(MP.code)}</b> · ${people} ${people === 1 ? "person" : "people"} · ${MP.host ? "you're the host" : "host: " + hostNm}`, `牌桌 <b>${esc(MP.code)}</b> · ${people} 人 · ${MP.host ? "你是房主" : "房主：" + hostNm}`)}</span>` +
+    (MP.hostGone ? ` <button class="btn main" id="takeover">${L("The host left: take over", "房主已离开：接管牌桌")}</button>` : "") +
+    ` <button class="btn" id="mpopen2">${L("Table", "牌桌")}</button>`;
 }
 const REPO = "https://github.com/endermine233/chase-the-pig", SITE = "https://endermine233.github.io/chase-the-pig/";
 const MP_BUILD = !!(window.__LAN || window.__P2P);
@@ -1036,9 +1092,10 @@ function renderMP() {
   const body = $("mpBody");
   if (!body) return;
   if (!MP_BUILD) {                          // this copy (claude.ai) has no multiplayer: point to the versions that do
-    body.innerHTML = `<p>Multiplayer isn't available on this page. Play with friends in either of these ways, with no claude.ai account needed:</p>
+    const site = `<a href="${SITE}">${SITE.replace("https://", "")}</a>`;
+    body.innerHTML = L(`<p>Multiplayer isn't available on this page. Play with friends in either of these ways, with no claude.ai account needed:</p>
       <h3>On the website</h3>
-      <p>Open <a href="${SITE}">${SITE.replace("https://", "")}</a>, tap <b>Create lobby</b> and share your table code with friends.</p>
+      <p>Open ${site}, tap <b>Create lobby</b> and share your table code with friends.</p>
       <h3>On your local network</h3>
       <ol class="steps">
         <li><a href="${REPO}/archive/refs/heads/main.zip">Download the game files</a> on one computer and unzip them. (<a href="${REPO}/tree/main/lan">See them on GitHub</a>.)</li>
@@ -1046,37 +1103,49 @@ function renderMP() {
         <li>Open a terminal in the <b>lan</b> folder and run <code>python3 server.py</code> (on Windows: <code>py server.py</code>).</li>
         <li>Everyone opens the address it prints, such as <b>http://192.168.1.20:8080</b>, and taps <b>Create lobby</b> there.</li>
       </ol>
-      <p class="rvn">If friends can't connect, allow Python through the firewall when asked, and avoid guest Wi-Fi networks, which often block devices from reaching each other.</p>
-      <div class="mprow"><button class="btn" data-home>Back to main page</button></div>`;
+      <p class="rvn">If friends can't connect, allow Python through the firewall when asked, and avoid guest Wi-Fi networks, which often block devices from reaching each other.</p>`,
+      `<p>此页面不支持多人游戏。可以用以下两种方式和朋友一起玩，无需 claude.ai 账号：</p>
+      <h3>在网站上</h3>
+      <p>打开 ${site}，点击<b>创建大厅</b>，把牌桌代码发给朋友。</p>
+      <h3>在局域网内</h3>
+      <ol class="steps">
+        <li>在一台电脑上<a href="${REPO}/archive/refs/heads/main.zip">下载游戏文件</a>并解压。（<a href="${REPO}/tree/main/lan">在 GitHub 上查看</a>）</li>
+        <li>如果还没有安装，请安装 <a href="https://www.python.org/downloads/">Python 3</a>。</li>
+        <li>在 <b>lan</b> 文件夹中打开终端，运行 <code>python3 server.py</code>（Windows：<code>py server.py</code>）。</li>
+        <li>所有人打开它显示的地址，例如 <b>http://192.168.1.20:8080</b>，然后在那里点击<b>创建大厅</b>。</li>
+      </ol>
+      <p class="rvn">如果朋友连不上：在系统询问时允许 Python 通过防火墙，并避免使用访客 Wi-Fi，这类网络常会阻止设备互相连接。</p>`) +
+      `<div class="mprow"><button class="btn" data-home>${L("Back to main page", "返回主页")}</button></div>`;
     return;
   }
   if (!roomNS) {
     body.innerHTML = roomTried
-      ? `<p>${window.__P2P ? "Can't load the connection library. Check your internet connection and reload the page." : window.__LAN ? "Can't reach the game server. Check that it's still running on the host computer." : "Multiplayer can't connect in this view. It works when everyone opens this page on claude.ai while signed in, and each player has Contributor or Editor access to it."}</p>`
-      : `<p>Connecting…</p>`;
+      ? `<p>${window.__P2P ? L("Can't load the connection library. Check your internet connection and reload the page.", "无法加载连接组件。请检查网络连接后刷新页面。") : window.__LAN ? L("Can't reach the game server. Check that it's still running on the host computer.", "无法连接游戏服务器。请确认主机电脑上的服务器仍在运行。") : L("Multiplayer can't connect in this view.", "此页面无法进行多人连接。")}</p>`
+      : `<p>${L("Connecting…", "连接中…")}</p>`;
     return;
   }
   const msg = mpMsg ? `<p class="mpmsg">${esc(mpMsg)}</p>` : "";
   if (MP) {
-    const seatsHTML = G.seats ? [0, 1, 2, 3].map(p => `<li><span>Seat ${p + 1}</span><b>${human(p) ? esc(G.seats[p].name) + (p === ME ? " (you)" : "") + (G.seats[p].peer === MP.hostPeer ? " · host" : "") : isAI(p) ? `AI (${LNAME[levelOf(p)]})` : "Open seat"}</b></li>`).join("") : "";
-    body.innerHTML = `${msg}<p class="code">Table <b>${esc(MP.code)}</b></p>
-      <p>Friends open this same page, tap <b>Create lobby</b> on the front page and join table ${esc(MP.code)}. Friends take the open seats, and the host can fill any open seat with an AI player and choose its difficulty.</p>
+    const seatsHTML = G.seats ? [0, 1, 2, 3].map(p => `<li><span>${L(`Seat ${p + 1}`, `座位 ${p + 1}`)}</span><b>${human(p) ? esc(G.seats[p].name) + (p === ME ? L(" (you)", "（你）") : "") + (G.seats[p].peer === MP.hostPeer ? L(" · host", " · 房主") : "") : isAI(p) ? L(`AI (${lname(levelOf(p))})`, `电脑（${lname(levelOf(p))}）`) : L("Open seat", "空位")}</b></li>`).join("") : "";
+    body.innerHTML = `${msg}<p class="code">${L("Table", "牌桌")} <b>${esc(MP.code)}</b></p>
+      <p>${L(`Friends open this same page, tap <b>Create lobby</b> on the front page and join table ${esc(MP.code)}. Friends take the open seats, and the host can fill any open seat with an AI player and choose its difficulty.`,
+             `朋友打开同一个页面，在主页点击<b>创建大厅</b>并加入牌桌 ${esc(MP.code)}。朋友会坐到空位上，房主也可以在空位添加电脑玩家并选择难度。`)}</p>
       <ul class="seats">${seatsHTML}</ul>
-      <div class="mprow">${MP.hostGone ? `<button class="btn main" id="takeover">The host left: take over</button>` : ""}<button class="btn" id="mpleave">Leave table</button><button class="btn" data-home>Back to main page</button></div>`;
+      <div class="mprow">${MP.hostGone ? `<button class="btn main" id="takeover">${L("The host left: take over", "房主已离开：接管牌桌")}</button>` : ""}<button class="btn" id="mpleave">${L("Leave table", "离开牌桌")}</button><button class="btn" data-home>${L("Back to main page", "返回主页")}</button></div>`;
     return;
   }
   const tables = window.__P2P ? [] : roomNS.peers().filter(p => !p.sameTab && p.presence && typeof p.presence.tbl === "string");
   body.innerHTML = `${msg}
-    <label for="mpname">Your name</label>
-    <input id="mpname" maxlength="20" autocomplete="nickname" value="${esc(myName)}" placeholder="Name shown to other players">
-    <div class="mprow"><button class="btn main" id="mpcreate">Create a table</button></div>
-    ${window.__P2P ? `<h3>Join a friend's table</h3><p class="rvn">Ask the host for their 4-character table code and enter it below.</p>` : `<h3>Open tables</h3>
-    ${tables.length ? `<ul class="tables">${tables.map(p => `<li><span><b>${esc(String(p.presence.tbl).slice(0, 8))}</b> hosted by ${esc(String(p.presence.host || "someone").slice(0, 20))} · ${Math.max(0, +p.presence.open || 0)} open seat${+p.presence.open === 1 ? "" : "s"}</span><button class="btn" data-join="${esc(String(p.presence.tbl).slice(0, 8))}">Join</button></li>`).join("")}</ul>`
-      : `<p class="rvn">No one else has a table open right now.</p>`}`}
-    <label for="mpcode">Or enter a table code</label>
-    <div class="mprow"><input id="mpcode" maxlength="8" autocomplete="off" placeholder="e.g. K7Q2"><button class="btn" id="mpjoin">Join</button></div>
-    <div class="mprow"><button class="btn" data-home>Back to main page</button></div>
-    <p class="rvn">${window.__P2P ? `Works over the internet: friends open <b>${esc(location.host + location.pathname)}</b> and enter your table code.` : window.__LAN ? `Everyone on the same Wi-Fi opens <b>${esc(location.host)}</b> in their browser.` : "Everyone needs to be signed in to claude.ai with Contributor or Editor access to this page."} The host's browser runs the game and the computer players.</p>`;
+    <label for="mpname">${L("Your name", "你的名字")}</label>
+    <input id="mpname" maxlength="20" autocomplete="nickname" value="${esc(myName)}" placeholder="${L("Name shown to other players", "其他玩家看到的名字")}">
+    <div class="mprow"><button class="btn main" id="mpcreate">${L("Create a table", "创建牌桌")}</button></div>
+    ${window.__P2P ? `<h3>${L("Join a friend's table", "加入朋友的牌桌")}</h3><p class="rvn">${L("Ask the host for their 4-character table code and enter it below.", "向房主索取 4 位牌桌代码，并在下方输入。")}</p>` : `<h3>${L("Open tables", "开放的牌桌")}</h3>
+    ${tables.length ? `<ul class="tables">${tables.map(p => `<li><span><b>${esc(String(p.presence.tbl).slice(0, 8))}</b> ${L(`hosted by ${esc(String(p.presence.host || "someone").slice(0, 20))} · ${Math.max(0, +p.presence.open || 0)} open seat${+p.presence.open === 1 ? "" : "s"}`, `房主 ${esc(String(p.presence.host || "某人").slice(0, 20))} · ${Math.max(0, +p.presence.open || 0)} 个空位`)}</span><button class="btn" data-join="${esc(String(p.presence.tbl).slice(0, 8))}">${L("Join", "加入")}</button></li>`).join("")}</ul>`
+      : `<p class="rvn">${L("No one else has a table open right now.", "目前没有其他开放的牌桌。")}</p>`}`}
+    <label for="mpcode">${L("Or enter a table code", "或输入牌桌代码")}</label>
+    <div class="mprow"><input id="mpcode" maxlength="8" autocomplete="off" placeholder="${L("e.g. K7Q2", "例如 K7Q2")}"><button class="btn" id="mpjoin">${L("Join", "加入")}</button></div>
+    <div class="mprow"><button class="btn" data-home>${L("Back to main page", "返回主页")}</button></div>
+    <p class="rvn">${window.__P2P ? L(`Works over the internet: friends open <b>${esc(location.host + location.pathname)}</b> and enter your table code.`, `通过互联网连接：朋友打开 <b>${esc(location.host + location.pathname)}</b> 并输入你的牌桌代码。`) : window.__LAN ? L(`Everyone on the same Wi-Fi opens <b>${esc(location.host)}</b> in their browser.`, `同一 Wi-Fi 下的所有人在浏览器中打开 <b>${esc(location.host)}</b>。`) : ""} ${L("The host's browser runs the game and the computer players.", "游戏和电脑玩家在房主的浏览器中运行。")}</p>`;
 }
 function readName() {
   const el = $("mpname");
@@ -1084,11 +1153,13 @@ function readName() {
 }
 
 /* rules value bars */
-const VALS = [["Q♠", -100, "#2b2b2b"], ["A♥", -50, "var(--red)"], ["K♥", -40, "var(--red)"], ["Q♥", -30, "var(--red)"], ["J♥", -20, "var(--red)"], ["5♥–10♥ each", -10, "var(--red)"], ["2♥–4♥", 0, "var(--red)"], ["J♦", 100, "var(--gold)"]];
-$("vals").innerHTML = VALS.map(([n, v, c]) => `<div><span>${n}</span><i style="width:${Math.abs(v)}%;background:${c}"></i><span>${fmt(v)}</span></div>`).join("") +
+const VALS = [["Q♠", -100, "#2b2b2b"], ["A♥", -50, "var(--red)"], ["K♥", -40, "var(--red)"], ["Q♥", -30, "var(--red)"], ["J♥", -20, "var(--red)"], [["5♥–10♥ each", "5♥–10♥ 每张"], -10, "var(--red)"], ["2♥–4♥", 0, "var(--red)"], ["J♦", 100, "var(--gold)"]];
+const drawVals = () => $("vals").innerHTML = VALS.map(([n, v, c]) => `<div><span>${Array.isArray(n) ? L(n[0], n[1]) : n}</span><i style="width:${Math.abs(v)}%;background:${c}"></i><span>${fmt(v)}</span></div>`).join("") +
   `<div><span>10♣</span><i style="width:100%;background:repeating-linear-gradient(90deg,var(--soft) 0 6px,transparent 6px 10px)"></i><span>×2</span></div>` +
-  `<div><span>10♣ alone</span><i style="width:50%;background:var(--gold)"></i><span>+50</span></div>` +
-  `<p class="vnote">The 10♣ doubles your hand score. If it's the only scoring card you take (no hearts at all, no Q♠, no J♦), it's worth +50 instead, or +100 if revealed. A Q♠ and J♦ that cancel out still count as cards taken, so the 10♣ then scores 0.</p>`;
+  `<div><span>${L("10♣ alone", "单独 10♣")}</span><i style="width:50%;background:var(--gold)"></i><span>+50</span></div>` +
+  `<p class="vnote">${L("The 10♣ doubles your hand score. If it's the only scoring card you take (no hearts at all, no Q♠, no J♦), it's worth +50 instead, or +100 if revealed. A Q♠ and J♦ that cancel out still count as cards taken, so the 10♣ then scores 0.",
+    "10♣ 使你本局得分翻倍。如果它是你拿到的唯一计分牌（没有任何红桃、Q♠ 或 J♦），则改为 +50 分，亮牌时 +100 分。Q♠ 与 J♦ 即使相互抵消也算拿到了计分牌，此时 10♣ 得 0 分。")}</p>`;
+drawVals();
 
 /* events */
 $("hand").addEventListener("click", e => {
@@ -1099,7 +1170,7 @@ $("hand").addEventListener("click", e => {
 });
 $("hint").addEventListener("click", () => {
   if (MP || ME < 0 || G.phase !== "play" || turn() !== ME || G.lastWin !== null) return;
-  $("status").textContent = "Simulating 300 deals…";
+  $("status").textContent = L("Simulating 300 deals…", "正在模拟 300 局…");
   setTimeout(() => { hint = mcMove(ME, G.hands[ME], G.trick, stateFor(ME), 300); render(); }, 20);
 });
 $("new").addEventListener("click", () => { if (!isHost()) return; if (MP) newLobby(G.seats); else { newGame(); G.begun = true; } });
@@ -1117,9 +1188,9 @@ function showFront() {
   // only games against the AI can be continued; multiplayer tables are left on the way out
   const going = !MP && G && G.begun && G.phase !== "over" && G.phase !== "lobby";
   $("fcont").hidden = !going;
-  $("fcont").textContent = "Continue game";
+  $("fcont").textContent = L("Continue game", "继续游戏");
   $("fai").className = going ? "btn" : "btn main";
-  $("fai").textContent = going ? "New game with AI" : "Start game with AI";
+  $("fai").textContent = going ? L("New game with AI", "与电脑开始新游戏") : L("Start game with AI", "与电脑开始游戏");
   front.hidden = false; (going ? $("fcont") : $("fai")).focus();
 }
 const hideFront = () => { front.hidden = true; };
@@ -1140,12 +1211,20 @@ $("flobby").addEventListener("click", () => {
   setTimeout(() => ($("mpname") && !$("mpname").value ? $("mpname") : $("mpcreate") || $("mpname"))?.focus(), 50);
 });
 $("frules").addEventListener("click", openRules);
+function switchLang() {
+  LANG = LANG === "zh" ? "en" : "zh";
+  try { localStorage.setItem("chase-the-pig-lang", LANG); } catch (e) {}
+  applyLang(); drawVals(); render(); renderMP();
+  if (!front.hidden) showFront();
+}
+$("lang").addEventListener("click", switchLang);
+$("flang").addEventListener("click", switchLang);
 $("fcred").addEventListener("click", openCred);
 $("rules").addEventListener("click", openRules);
 $("mpOv").addEventListener("input", e => { if (e.target.id === "mpname") readName(); });
 $("mpOv").addEventListener("click", e => {
   const t = e.target;
-  const needName = () => { readName(); if (myName) return false; mpMsg = "Enter your name first, so the others can see who you are."; renderMP(); $("mpname")?.focus(); return true; };
+  const needName = () => { readName(); if (myName) return false; mpMsg = L("Enter your name first, so the others can see who you are.", "请先输入你的名字，让其他人知道你是谁。"); renderMP(); $("mpname")?.focus(); return true; };
   if ((t.id === "mpcreate" || t.id === "mpjoin" || t.dataset.join) && needName()) return;
   if (t.id === "mpcreate") { mpMsg = ""; let c = ""; for (let i = 0; i < 4; i++) c += CODE_CH[Math.random() * CODE_CH.length | 0]; enterTable(c, true); }
   if (t.id === "mpjoin") { readName(); const c = ($("mpcode").value || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (c) enterTable(c, false); }
@@ -1154,7 +1233,7 @@ $("mpOv").addEventListener("click", e => {
 });
 $("mpcode")?.addEventListener("keydown", () => {});
 $("reveal").addEventListener("click", e => {
-  if (e.target.id === "go") { e.target.textContent = "Getting ready…"; e.target.disabled = true; setTimeout(() => act({t: "ready"}), 30); return; }
+  if (e.target.id === "go") { e.target.textContent = L("Getting ready…", "准备中…"); e.target.disabled = true; setTimeout(() => act({t: "ready"}), 30); return; }
   const b = e.target.closest("[data-r]"); if (!b || b.disabled) return;
   act({t: "pick", c: b.dataset.r});
 });
