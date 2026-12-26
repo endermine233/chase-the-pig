@@ -275,8 +275,7 @@ select option{color:#111}
     <h2>Revealing before play</h2>
     <p>Before each hand, whoever holds the A♥, J♦, Q♠ or 10♣ may reveal it, which doubles its value: the <strong>Q♠ becomes −200</strong>, the <strong>J♦ +200</strong>, and the <strong>10♣ multiplies by ×4</strong>. Everyone sees who holds a revealed card until it's played.</p>
     <p><strong>A revealed Q♠, J♦ or 10♣ is locked</strong> until its suit has been led once and that trick is over: you can't lead it, follow with it or dump it before then, unless it's your only legal card. A revealed A♥ can be played any time.</p>
-    <p><label for="ahmode">A revealed A♥ doubles</label>
-    <select id="ahmode"><option value="all">all hearts (−400 total)</option><option value="ace">only the A♥ (−100)</option></select></p>
+    <p>A revealed <strong>A♥ doubles every heart</strong>: the A♥ becomes −100 and all 13 hearts together are worth −400 (+400 if one player takes them all).</p>
     <p>Opponents decide by playing the hand out hundreds of times with and without each reveal. Your reveal buttons show the same estimate.</p>
   </div>
   <div>
@@ -303,11 +302,11 @@ const minBy = (a, f) => a.reduce((b, x) => f(x) < f(b) ? x : b);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /* R holds this hand's reveals: R.rev maps a revealed card to its owner's seat */
-let R = {rev: {}, ah: "all"};
+let R = {rev: {}};
 const REVEALABLE = ["AH", "JD", "QS", "TC"];
 const RNAME = {AH: "A♥", JD: "J♦", QS: "Q♠", TC: "10♣"};
 const cardVal = c => c === "QS" ? -100 * ("QS" in R.rev ? 2 : 1) : c === "JD" ? 100 * ("JD" in R.rev ? 2 : 1)
-  : su(c) === "H" ? HV(c) * ("AH" in R.rev && (R.ah === "all" || c === "AH") ? 2 : 1) : 0;
+  : su(c) === "H" ? HV(c) * ("AH" in R.rev ? 2 : 1) : 0;   // a revealed A♥ doubles every heart
 const tcMult = () => "TC" in R.rev ? 4 : 2;
 function scorePile(p) {
   const hearts = p.filter(c => su(c) === "H");
@@ -521,9 +520,9 @@ function revealGains(p, hand, n) {
   const rel = piles => { const s = piles.map(scorePile); return s[p] - (s[0] + s[1] + s[2] + s[3] - s[p]) / 3; };
   for (let i = 0; i < n; i++) {
     const world = sampleWorld(p, hand, st);
-    R = {rev: {}, ah: G.ah}; const b = rel(playOut(world, G.leader));
+    R = {rev: {}}; const b = rel(playOut(world, G.leader));
     for (const c of cards) {           // replay the same deal with this card revealed (and locked)
-      R = {rev: {[c]: p}, ah: G.ah};
+      R = {rev: {[c]: p}};
       gain[c] += rel(playOut(world, G.leader)) - b;
     }
   }
@@ -565,15 +564,15 @@ function deal() {
   G.piles = [[], [], [], []]; G.trick = []; G.played = []; G.voids = [[], [], [], []];
   G.leader = G.pig ?? G.hands.findIndex(h => h.includes("3S"));
   G.rev = {}; G.picks = [[], [], [], []]; G.ready = [false, false, false, false];
-  G.ah = $("ahmode").value; G.done = "";
-  R = {rev: G.rev, ah: G.ah};
+  G.done = "";
+  R = {rev: G.rev};
   G.phase = "reveal"; G.lastWin = null;
   G.dealId = Math.random().toString(36).slice(2, 9);
 }
 let revealHint = null, revealKey = "";
 function maybeRevealHint() {
   if (G.phase !== "reveal" || ME < 0) return;
-  const key = `${G.handNo}|${G.hands[ME].join("")}|${G.ah}`;
+  const key = `${G.handNo}|${G.hands[ME].join("")}`;
   if (key === revealKey) return;
   revealKey = key; revealHint = null;
   if (!REVEALABLE.some(c => G.hands[ME].includes(c))) return;
@@ -588,7 +587,7 @@ function startHand() {
     const g = revealGains(p, G.hands[p], n);
     for (const c in g) if (g[c] > 2) rev[c] = p;
   }
-  G.rev = rev; R = {rev: G.rev, ah: G.ah};
+  G.rev = rev; R = {rev: G.rev};
   G.phase = "play"; step();
 }
 /* the table before any game: nothing dealt */
@@ -730,7 +729,7 @@ function render() {
   ME = G.seats ? seatOf(myPeer()) : 0;
   const myPicks = ME >= 0 && G.picks ? G.picks[ME] : [];
   // during the reveal step, preview your chosen reveals on your cards straight away
-  R = {rev: G.phase === "reveal" ? Object.fromEntries(myPicks.map(c => [c, ME])) : G.rev || {}, ah: G.ah || "all"};
+  R = {rev: G.phase === "reveal" ? Object.fromEntries(myPicks.map(c => [c, ME])) : G.rev || {}};
   const t = G.phase === "play" && G.trick.length < 4 ? turn() : -1;
   for (let p = 0; p < 4; p++) { const el = $("seat" + pos(p)); el.innerHTML = seatHTML(p, pos(p) === 0); el.classList.toggle("turn", p === t); }
   const slots = [0, 1, 2, 3].map(p => {
@@ -775,7 +774,7 @@ function render() {
   } else if (G.phase === "reveal" && ME >= 0) {
     const mine = REVEALABLE.filter(c => G.hands[ME].includes(c)), ready = G.ready[ME];
     const others = [0, 1, 2, 3].filter(p => p !== ME && human(p) && !G.ready[p]).map(nm);
-    const what = {AH: R.ah === "all" ? "all hearts ×2" : "A♥ becomes −100", JD: "+200", QS: "−200", TC: "×4"};
+    const what = {AH: "all hearts ×2", JD: "+200", QS: "−200", TC: "×4"};
     rp.innerHTML = `<div class="rvh">Before play: reveal cards to double them</div>` +
       (mine.length ? `<div class="rvb">${mine.map(c => {
         const g = revealHint?.[c];
@@ -1104,11 +1103,6 @@ $("reveal").addEventListener("click", e => {
   const b = e.target.closest("[data-r]"); if (!b || b.disabled) return;
   act({t: "pick", c: b.dataset.r});
 });
-$("ahmode").addEventListener("change", () => {
-  try { localStorage.setItem("chase-the-pig-ah", $("ahmode").value); } catch (e) {}
-  if (G.phase === "reveal" && isHost() && !G.ready.some(Boolean)) { G.ah = $("ahmode").value; render(); }
-});
-try { $("ahmode").value = localStorage.getItem("chase-the-pig-ah") || "all"; } catch (e) {}
 diffSel.addEventListener("change", () => { try { localStorage.setItem("chase-the-pig-diff", diffSel.value); } catch (e) {} });
 document.addEventListener("click", e => {
   const id = e.target.id;
@@ -1126,7 +1120,7 @@ document.addEventListener("click", e => {
 
 /* boot: solo game at once; multiplayer lights up when the room connects */
 function start(data) {
-  if (data && data.G && data.G.seats && data.G.picks) { G = data.G; G.seats[0] = {peer: "local", name: "You"}; G.lastWin = null; R = {rev: G.rev, ah: G.ah}; step(); }
+  if (data && data.G && data.G.seats && data.G.picks) { G = data.G; G.seats[0] = {peer: "local", name: "You"}; G.lastWin = null; R = {rev: G.rev}; step(); }
   else blankTable();
   seenDeal = G.dealId;          // a restored game doesn't replay its deal
 }
