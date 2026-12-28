@@ -411,7 +411,7 @@ select option{color:#111}
     <h2 data-i18n="r_rh">Revealing before play</h2>
     <p data-i18n="r_r1">Before each hand, whoever holds the A♥, J♦, Q♠ or 10♣ may reveal it, which doubles its value: the <strong>Q♠ becomes −200</strong>, the <strong>J♦ +200</strong>, and the <strong>10♣ multiplies by ×4</strong>. Everyone sees who holds a revealed card until it's played.</p>
     <p data-i18n="r_r2"><strong>If three of the four are revealed, the fourth must be revealed too</strong>, by whoever holds it. Everyone chooses at the same time, so this is applied once all choices are in.</p>
-    <p data-i18n="r_r3"><strong>A revealed Q♠, J♦ or 10♣ is locked</strong> until its suit has been led once and that trick is over: you can't lead it, follow with it or dump it before then, unless it's your only legal card. A revealed A♥ can be played any time.</p>
+    <p data-i18n="r_r3"><strong>A revealed Q♠, J♦ or 10♣ can't be played in the first round of its own suit</strong>: you can't lead it to start that round, or follow suit with it, until that suit's first trick is over, unless it's your only legal card. When another suit is led and you can't follow, you may throw it away. A revealed A♥ can be played any time.</p>
     <p data-i18n="r_r4">A revealed <strong>A♥ doubles every heart</strong>: the A♥ becomes −100 and all 13 hearts together are worth −400 (+400 if one player takes them all).</p>
     <p data-i18n="r_r5">Opponents decide by playing the hand out hundreds of times with and without each reveal. Your reveal buttons show the same estimate.</p>
   </div>
@@ -454,7 +454,7 @@ const ZH = {
     "<li>分数在各局间累计。游戏有两种结束方式：有玩家达到 <strong>−1000</strong> 分则该玩家输，<strong>其他人都赢</strong>；或有玩家在一局内拿下全部红桃及 Q♠、J♦、10♣，<strong>独自获胜</strong>。</li>",
   r_r1: "每局开始前，持有 A♥、J♦、Q♠ 或 10♣ 的玩家可以亮出该牌，使其分值翻倍：<strong>Q♠ 变为 −200</strong>，<strong>J♦ 变为 +200</strong>，<strong>10♣ 变为 ×4</strong>。亮出的牌在打出前所有人都能看到在谁手里。",
   r_r2: "<strong>如果四张中有三张被亮出，第四张也必须亮出</strong>，由持有者亮。所有人同时选择，因此在大家都选完后才执行。",
-  r_r3: "<strong>亮出的 Q♠、J♦ 或 10♣ 会被锁定</strong>，直到该花色被首出一轮且该墩结束：在此之前不能首出、跟出或垫出它，除非它是你唯一能出的牌。亮出的 A♥ 随时可以出。",
+  r_r3: "<strong>亮出的 Q♠、J♦ 或 10♣ 不能在本花色的第一轮出</strong>：在该花色第一墩结束前，不能用它首出该花色，也不能用它跟出，除非它是你唯一能出的牌。如果首出的是其他花色而你跟不上，可以把它垫出。亮出的 A♥ 随时可以出。",
   r_r4: "亮出的 <strong>A♥ 使所有红桃翻倍</strong>：A♥ 变为 −100，13 张红桃合计 −400（若被一人全部拿下则 +400）。",
   r_r5: "对手会把这一局在亮牌与不亮牌两种情况下各模拟数百次来做决定。你的亮牌按钮显示的是同样的估算。",
   r_a1: "在普通和困难难度下，每出一张牌前，对手会把它看不到的牌以许多可能的方式分给其他玩家，只采用与已知信息相符的分法（例如某玩家已经没有哪种花色）。它把每种情况打到底，选平均结果最好的牌。",
@@ -500,13 +500,16 @@ function scorePile(p) {
   let v = h + (qs ? cardVal("QS") : 0) + (jd ? cardVal("JD") : 0);
   return tc ? v * tcMult() : v;
 }
-/* done = suits whose first trick is finished. A revealed card (not the A♥) is locked
-   until its suit's first trick is over, unless the player has no other legal card. */
-const locked = (c, done) => c !== "AH" && c in R.rev && !done.includes(su(c));
+/* done = suits whose first trick is finished. A revealed card (not the A♥) can't be
+   played in the first round of its own suit: not led to start it, not played to follow
+   it. When another suit is led and you can't follow, you may throw it away. If it's
+   the only legal card, it has to be played anyway. */
+const locked = (c, done, trick) => c !== "AH" && c in R.rev && !done.includes(su(c)) &&
+  (!trick.length || su(trick[0][1]) === su(c));
 function legal(hand, trick, done = "SHDC") {
   let m = hand;
   if (trick.length) { const f = hand.filter(c => su(c) === su(trick[0][1])); if (f.length) m = f; }
-  const free = m.filter(c => !locked(c, done));
+  const free = m.filter(c => !locked(c, done, trick));
   return free.length ? free : m.slice();
 }
 function winner(trick) {
@@ -537,10 +540,11 @@ function heur(hand, trick, st) {
     });
   }
   const led = su(trick[0][1]), cin = trick.map(t => t[1]);
-  if (su(moves[0]) !== led) return maxBy(moves, danger);
-  const win = maxBy(cin.filter(c => su(c) === led), rk);
+  const fm = moves.filter(m => su(m) === led);
+  if (!fm.length) return maxBy(moves, danger);
   const tv = scorePile(cin), last = trick.length === 3;
-  const under = moves.filter(m => rk(m) < rk(win)), over = moves.filter(m => rk(m) > rk(win));
+  const win = maxBy(cin.filter(c => su(c) === led), rk);
+  const under = fm.filter(m => rk(m) < rk(win)), over = fm.filter(m => rk(m) > rk(win));
   if (last && over.length && tv >= 0 && !cin.includes("QS")) {
     const safe = over.filter(m => m !== "QS");
     return maxBy(safe.length ? safe : over, rk);
@@ -559,9 +563,9 @@ const ACTIONS = {
 function context(moves, trick) {
   if (!trick.length) return "lead";
   const led = su(trick[0][1]);
-  if (su(moves[0]) !== led) return "discard";
+  if (!moves.some(m => su(m) === led)) return "discard";
   const cin = trick.map(t => t[1]), win = maxBy(cin.filter(c => su(c) === led), rk);
-  const duck = moves.some(m => rk(m) < rk(win)) ? "canduck" : "mustwin";
+  const duck = moves.some(m => su(m) === led && rk(m) < rk(win)) ? "canduck" : "mustwin";
   const pts = scorePile(cin) < 0 || cin.includes("QS") ? "points" : "clean";
   return `follow_${duck}_${pts}_${trick.length === 3 ? "last" : "mid"}`;
 }
@@ -578,8 +582,8 @@ function candidates(action, moves, trick) {
       const h = moves.filter(m => su(m) === "H");
       picks = {max_danger: [maxBy(moves, danger)], highest_heart: hi(h), lowest: lo(moves), highest: hi(moves)};
     } else {
-      const win = maxBy(trick.map(t => t[1]).filter(c => su(c) === led), rk);
-      const under = moves.filter(m => rk(m) < rk(win)), over = moves.filter(m => rk(m) > rk(win));
+      const win = maxBy(trick.map(t => t[1]).filter(c => su(c) === led), rk), fm = moves.filter(m => su(m) === led);
+      const under = fm.filter(m => rk(m) < rk(win)), over = fm.filter(m => rk(m) > rk(win));
       picks = {duck_high: hi(under), duck_low: lo(under), win_low: lo(over), win_high: hi(over)};
     }
   }
@@ -946,9 +950,10 @@ function render() {
       const can = G.trick.length && G.hands[ME].some(c => su(c) === su(G.trick[0][1]));
       const ls = G.trick.length ? SYM[su(G.trick[0][1])] : "";
       status += !G.trick.length ? L("Your lead: play any card", "轮到你首出：可出任意一张") : can ? L(`Your turn: follow ${ls}`, `轮到你：跟出 ${ls}`) : L(`You're out of ${ls}, so dump anything`, `你没有 ${ls} 了，可以垫任意一张`);
-      const lk = G.hands[ME].filter(c => locked(c, G.done ?? "SHDC"));
+      const lg = legal(G.hands[ME], G.trick, G.done ?? "SHDC");
+      const lk = G.hands[ME].filter(c => locked(c, G.done ?? "SHDC", G.trick) && !lg.includes(c));
       if (lk.length) { const ln = lk.map(c => RNAME[c]).join(L(", ", "、")), lsu = [...new Set(lk.map(c => SYM[su(c)]))].join("/");
-        status += L(` · ${ln} locked until ${lsu} has been led once`, ` · ${ln} 已锁定，需等 ${lsu} 首轮出完`); }
+        status += L(` · ${ln} can't be played in the first round of ${lsu}`, ` · ${ln} 不能在 ${lsu} 的第一轮出`); }
     } else status += human(t) ? L(`Waiting for ${nm(t)}…`, `等待 ${nm(t)}…`) : L(`${nm(t)} is thinking…`, `${nm(t)} 思考中…`);
   }
   if (G.phase === "lobby") {
