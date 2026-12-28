@@ -958,7 +958,8 @@ function render() {
       const can = G.trick.length && G.hands[ME].some(c => su(c) === su(G.trick[0][1]));
       const ls = G.trick.length ? SYM[su(G.trick[0][1])] : "";
       status += !G.trick.length ? L("Your lead: play any card", "轮到你首出：可出任意一张") : can ? L(`Your turn: follow ${ls}`, `轮到你：跟出 ${ls}`) : L(`You're out of ${ls}, so dump anything`, `你没有 ${ls} 了，可以垫任意一张`);
-      const lk = G.hands[ME].filter(c => locked(c, G.done ?? "SHDC", G.trick));
+      const lg = legal(G.hands[ME], G.trick, G.done ?? "SHDC");
+      const lk = G.hands[ME].filter(c => locked(c, G.done ?? "SHDC", G.trick) && !lg.includes(c));
       const fr = G.trick.length && can ? legal(G.hands[ME], G.trick, G.done ?? "SHDC").filter(c => su(c) !== su(G.trick[0][1])) : [];
       if (fr.length) status += L(` · you may also play your revealed ${fr.map(c => RNAME[c]).join(", ")}`, ` · 也可以出你亮出的 ${fr.map(c => RNAME[c]).join("、")}`);
       if (lk.length) { const ln = lk.map(c => RNAME[c]).join(L(", ", "、")), lsu = [...new Set(lk.map(c => SYM[su(c)]))].join("/");
