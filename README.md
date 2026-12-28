@@ -23,7 +23,7 @@ Avoid the hearts and the Q♠ (the pig), win the J♦ (the goat), and watch out 
 
 - You must follow the suit that was led if you can. The highest card of that suit wins the trick.
 - The first hand is led by whoever holds the 3♠; after that, whoever took the Q♠ leads.
-- **Revealing:** before each hand, the A♥, J♦, Q♠ or 10♣ may be revealed to double its value (the 10♣ becomes ×4, and a revealed A♥ doubles every heart). If three of the four are revealed, the fourth must be revealed too. A revealed Q♠, J♦ or 10♣ can't be played in the first round of its own suit (not led to start it, not played to follow it). At any other time it's a free card: on a trick of another suit it may be played even if you could follow suit.
+- **Revealing:** before each hand, the A♥, J♦, Q♠ or 10♣ may be revealed to double its value (the 10♣ becomes ×4, and a revealed A♥ doubles every heart). If three of the four are revealed, the fourth must be revealed too. A revealed Q♠, J♦ or 10♣ can't be played in the first round of its own suit (not led to start it, not played to follow it). When another suit is led and you can't follow, it may be thrown away, even before its own suit has been played.
 - Take all 13 hearts and they count +200 instead of −200.
 - Take all hearts plus Q♠, J♦ and 10♣ in one hand to win on the spot.
 - A player who reaches −1000 loses, and everyone else wins.
