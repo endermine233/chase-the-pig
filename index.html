@@ -45,10 +45,19 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
 .fbtns{display:grid;gap:calc(10px * var(--fs));width:min(calc(340px * var(--fs)),100%)}
 .fbtns .btn{min-height:calc(52px * var(--fs));font-size:calc(18px * var(--fs))}
 .frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.frow1{display:flex;justify-content:center}.frow1 .btn{min-height:calc(40px * var(--fs));font-size:calc(15px * var(--fs));padding:0 18px}
+.frow1{display:flex;justify-content:center;align-items:center;gap:6px 12px;flex-wrap:wrap}.frow1 .fnote{min-width:0;overflow-wrap:anywhere;text-align:center}.frow1 .btn{min-height:calc(40px * var(--fs));font-size:calc(15px * var(--fs));padding:0 18px}
 .frow .btn{min-height:calc(46px * var(--fs));font-size:calc(16px * var(--fs))}
 .fnote{font-size:13px;color:var(--soft);margin:0}
+.fnote b{color:var(--ink)}
+.linkbtn{background:none;border:0;padding:4px 2px;color:var(--gold);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+.nbox{width:min(420px,100%)}
+.nbox h2{margin:0 0 6px}
+.nbox p{margin:0 0 12px;color:var(--soft)}
+.nbox input{width:100%;min-height:44px;font-size:16px;border-radius:12px;border:1px solid #fff4;background:#00000030;color:var(--ink);padding:0 12px}
+.nbox input::placeholder{color:#fff8}
+.nbox .mprow{margin-top:12px}
 @media (max-height:700px){.front{padding:10px 12px}.fin{gap:clamp(8px,1.8vh,20px)}}
+@media (max-height:620px) and (max-aspect-ratio:1/1){.fan{--w:clamp(48px,12vh,90px)}.ftag{font-size:15px}}
 @media (max-height:640px) and (min-aspect-ratio:1/1){
   .fin{grid-template-columns:auto auto;column-gap:clamp(20px,5vw,60px);align-items:center;width:auto;gap:6px 40px}
   .fan{grid-area:1/1;--w:clamp(44px,16vh,90px);margin-top:6px}
@@ -74,13 +83,14 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
     <div class="fbtns">
       <button class="btn main" id="fcont" hidden>Continue game</button>
       <button class="btn main" id="fai">Start game with AI</button>
-      <button class="btn" id="flobby" data-i18n="flobby">Create lobby</button>
+      <button class="btn" id="flobby" data-i18n="flobby">Online Game</button>
       <div class="frow">
         <button class="btn" id="frules" data-i18n="frules">Rules</button>
         <button class="btn" id="fcred" data-i18n="fcred">Credits</button>
       </div>
       <div class="fnote" id="frec" hidden></div>
       <div class="frow1">
+        <span class="fnote" id="fname" hidden></span>
         <button class="btn" id="flang" aria-label="Language">中文</button>
       </div>
     </div>
@@ -298,7 +308,7 @@ select option{color:#111}
 .mprow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center}
 .mpgrid{display:grid;gap:0 28px}
 .recsw{display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;color:var(--ink);margin-top:12px;min-height:40px;cursor:pointer}
-.recsw input{width:20px;height:20px;accent-color:var(--gold)}
+.recsw input,#mpBody .recsw input{width:20px;height:20px;min-height:0;padding:0;flex:none;accent-color:var(--gold)}
 @media (min-aspect-ratio:1/1){.mpgrid{grid-template-columns:1fr 1fr}#mpOv .box{width:min(820px,100%)}}
 #mpBody h3:first-child{margin-top:12px}.mprow input{flex:1}
 .tables,.seats{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -382,8 +392,19 @@ select option{color:#111}
 </div>
 <div class="over" id="mpOv" role="dialog" aria-modal="true" aria-labelledby="mpT">
 <div class="box">
-<div class="rhead"><h2 id="mpT" data-i18n="mpT">Lobby</h2><button class="btn q" data-close aria-label="Close">×</button></div>
+<div class="rhead"><h2 id="mpT" data-i18n="mpT">Online game</h2><button class="btn q" data-close aria-label="Close">×</button></div>
 <div id="mpBody"><p>Connecting…</p></div>
+</div>
+</div>
+<div class="over" id="nameOv" role="dialog" aria-modal="true" aria-labelledby="nameT">
+<div class="box nbox">
+<h2 id="nameT">Welcome!</h2>
+<p id="nameP">What should other players call you? You only need to enter this once.</p>
+<form id="nameForm" novalidate>
+<input id="nmin" maxlength="20" autocomplete="nickname" aria-labelledby="nameP">
+<p class="mpmsg" id="nmerr" hidden></p>
+<div class="mprow"><button class="btn main" id="nmok" type="submit">Continue</button><button class="btn" id="nmcancel" type="button" hidden>Cancel</button></div>
+</form>
 </div>
 </div>
 <div class="over" id="rulesOv" role="dialog" aria-modal="true" aria-labelledby="rulesT">
@@ -442,9 +463,9 @@ const ZH = {
   t_vals: "牌值", t_hand: "一局怎么打", t_rev: "亮牌", t_ai: "对手",
   f_pig: "猪", f_dbl: "变压器", f_goat: "羊", title: "拱猪",
   ftag: "四人吃墩纸牌游戏。躲开红桃和猪，抢到羊，小心变压器。",
-  flobby: "创建大厅", frules: "规则", fcred: "制作信息",
+  flobby: "在线游戏", frules: "规则", fcred: "制作信息",
   difflab: "对手", o_easy: "简单（规则型）", o_normal: "普通（模拟 50 局）", o_hard: "困难（模拟 150 局）",
-  hint: "提示", new: "新游戏", credT: "制作信息", mpT: "大厅", rulesT: "玩法",
+  hint: "提示", new: "新游戏", credT: "制作信息", mpT: "在线游戏", rulesT: "玩法",
   c1: "<strong>游戏规则。</strong>基于中国传统吃墩纸牌游戏拱猪（Gong Zhu），并采用本桌的规则：牌值、亮牌与锁牌、由持 3♠ 者首出、拿到猪的玩家下一局首出，以及 −1000 分结束。",
   c2: "<strong>电脑玩家。</strong>蒙特卡洛搜索：每出一张牌前，它们会在许多可能的发牌情况下把这一局打完，选出平均结果最好的牌。单人游戏时，它们还会学习你的出牌习惯。",
   c3: "<strong>设计与代码。</strong>由 Anthropic 的 Claude 制作。",
@@ -1025,7 +1046,7 @@ function render() {
 
   const rp = $("reveal");
   if (G.phase === "lobby" && !MP) {
-    rp.innerHTML = `<div class="rvh">${L("Online lobby", "联机大厅")}</div><p class="rvn">${L("Create a table or join one to play with friends.", "创建或加入牌桌，与朋友一起玩。")}</p><div class="mprow"><button class="btn main" id="mpopen3">${L("Open lobby", "打开大厅")}</button><button class="btn" data-home>${L("Back to main page", "返回主页")}</button></div>`;
+    rp.innerHTML = `<div class="rvh">${L("Online game", "在线游戏")}</div><p class="rvn">${L("Create a lobby or join a friend's game.", "创建大厅，或加入朋友的游戏。")}</p><div class="mprow"><button class="btn main" id="mpopen3">${L("Open", "打开")}</button><button class="btn" data-home>${L("Back to main page", "返回主页")}</button></div>`;
     rp.hidden = false;
   } else if (G.phase === "lobby") {
     const people = [0, 1, 2, 3].filter(human).length, ais = [0, 1, 2, 3].filter(isAI).length, open = 4 - people - ais;
@@ -1101,6 +1122,7 @@ function render() {
   $("new").disabled = !isHost();
   $("new").title = isHost() ? "" : L("Only the table's host can restart the game", "只有房主可以重新开始");
   renderBar();
+  if (MP && $("mpOv").classList.contains("on")) renderMP0();   // keep the open table window's seat list current
   fit(G.dealId && G.dealId !== seenDeal);
   fitBoxes();
   maybeRevealHint();
@@ -1336,20 +1358,20 @@ function renderMP0() {
   if (!MP_BUILD) {                          // this copy (claude.ai) has no multiplayer: point to the versions that do
     const site = `<a href="${SITE}">${SITE.replace("https://", "")}</a>`;
     const tabs = `<div class="tabs" role="tablist">${[L("On the website", "在网站上"), L("On your local network", "在局域网内")].map((t, i) => `<button class="tab" role="tab" data-gtab="${i}" aria-selected="${guideTab === i}">${t}</button>`).join("")}</div>`;
-    const web = L(`<p>Open ${site}, tap <b>Create lobby</b> and share your table code with friends.</p>`, `<p>打开 ${site}，点击<b>创建大厅</b>，把牌桌代码发给朋友。</p>`);
+    const web = L(`<p>Open ${site}, tap <b>Online Game</b> and create a lobby, then share your table code with friends.</p>`, `<p>打开 ${site}，点击<b>在线游戏</b>并创建大厅，把牌桌代码发给朋友。</p>`);
     body.innerHTML = `<p>${L("Multiplayer isn't available on this page. Play with friends in either of these ways, with no claude.ai account needed:", "此页面不支持多人游戏。可以用以下两种方式和朋友一起玩，无需 claude.ai 账号：")}</p>` + tabs +
       (guideTab === 0 ? web : L(`<ol class="steps">
         <li><a href="${REPO}/archive/refs/heads/main.zip">Download the game files</a> on one computer and unzip them. (<a href="${REPO}/tree/main/lan">See them on GitHub</a>.)</li>
         <li>Install <a href="https://www.python.org/downloads/">Python 3</a> if it isn't there already.</li>
         <li>Open a terminal in the <b>lan</b> folder and run <code>python3 server.py</code> (on Windows: <code>py server.py</code>).</li>
-        <li>Everyone opens the address it prints, such as <b>http://192.168.1.20:8080</b>, and taps <b>Create lobby</b> there.</li>
+        <li>Everyone opens the address it prints, such as <b>http://192.168.1.20:8080</b>, and taps <b>Online Game</b> there.</li>
       </ol>
       <p class="rvn">If friends can't connect, allow Python through the firewall when asked, and avoid guest Wi-Fi networks, which often block devices from reaching each other.</p>`,
       `<ol class="steps">
         <li>在一台电脑上<a href="${REPO}/archive/refs/heads/main.zip">下载游戏文件</a>并解压。（<a href="${REPO}/tree/main/lan">在 GitHub 上查看</a>）</li>
         <li>如果还没有安装，请安装 <a href="https://www.python.org/downloads/">Python 3</a>。</li>
         <li>在 <b>lan</b> 文件夹中打开终端，运行 <code>python3 server.py</code>（Windows：<code>py server.py</code>）。</li>
-        <li>所有人打开它显示的地址，例如 <b>http://192.168.1.20:8080</b>，然后在那里点击<b>创建大厅</b>。</li>
+        <li>所有人打开它显示的地址，例如 <b>http://192.168.1.20:8080</b>，然后在那里点击<b>在线游戏</b>。</li>
       </ol>
       <p class="rvn">如果朋友连不上：在系统询问时允许 Python 通过防火墙，并避免使用访客 Wi-Fi，这类网络常会阻止设备互相连接。</p>`)) +
       `<div class="mprow"><button class="btn" data-home>${L("Back to main page", "返回主页")}</button></div>`;
@@ -1365,31 +1387,62 @@ function renderMP0() {
   if (MP) {
     const seatsHTML = G.seats ? [0, 1, 2, 3].map(p => `<li><span>${L(`Seat ${p + 1}`, `座位 ${p + 1}`)}</span><b>${human(p) ? esc(G.seats[p].name) + (p === ME ? L(" (you)", "（你）") : "") + (G.seats[p].peer === MP.hostPeer ? L(" · host", " · 房主") : "") : isAI(p) ? L(`AI (${lname(levelOf(p))})`, `电脑（${lname(levelOf(p))}）`) : L("Open seat", "空位")}</b></li>`).join("") : "";
     body.innerHTML = `${msg}<p class="code">${L("Table", "牌桌")} <b>${esc(MP.code)}</b></p>
-      <p>${L(`Friends open this same page, tap <b>Create lobby</b> on the front page and join table ${esc(MP.code)}. Friends take the open seats, and the host can fill any open seat with an AI player and choose its difficulty.`,
-             `朋友打开同一个页面，在主页点击<b>创建大厅</b>并加入牌桌 ${esc(MP.code)}。朋友会坐到空位上，房主也可以在空位添加电脑玩家并选择难度。`)}</p>
+      <p>${L(`Friends open this same page, tap <b>Online Game</b>, choose <b>Join game</b> and enter table ${esc(MP.code)}. Friends take the open seats, and the host can fill any open seat with an AI player and choose its difficulty.`,
+             `朋友打开同一个页面，在主页点击<b>在线游戏</b>，选择<b>加入游戏</b>并输入牌桌 ${esc(MP.code)}。朋友会坐到空位上，房主也可以在空位添加电脑玩家并选择难度。`)}</p>
       <ul class="seats">${seatsHTML}</ul>
       ${recNote()}
       <div class="mprow">${MP.hostGone ? `<button class="btn main" id="takeover">${L("The host left: take over", "房主已离开：接管牌桌")}</button>` : ""}<button class="btn" id="mpleave">${L("Leave table", "离开牌桌")}</button><button class="btn" data-home>${L("Back to main page", "返回主页")}</button></div>`;
     return;
   }
   const tables = window.__P2P ? [] : roomNS.peers().filter(p => !p.sameTab && p.presence && typeof p.presence.tbl === "string");
-  body.innerHTML = `${msg}<div class="mpgrid"><div>
-    <label for="mpname">${L("Your name", "你的名字")}</label>
-    <input id="mpname" maxlength="20" autocomplete="nickname" value="${esc(myName)}" placeholder="${L("Name shown to other players", "其他玩家看到的名字")}">
-    <div class="mprow"><button class="btn main" id="mpcreate">${L("Create a table", "创建牌桌")}</button></div></div><div>
-    ${window.__P2P ? `<h3>${L("Join a friend's table", "加入朋友的牌桌")}</h3><p class="rvn">${L("Ask the host for their 4-character table code and enter it below.", "向房主索取 4 位牌桌代码，并在下方输入。")}</p>` : `<h3>${L("Open tables", "开放的牌桌")}</h3>
+  const tabs = `<div class="tabs" role="tablist">${[L("Create lobby", "创建大厅"), L("Join game", "加入游戏")].map((t, i) => `<button class="tab" role="tab" data-mptab="${i}" aria-selected="${mpTab === i}">${t}</button>`).join("")}</div>`;
+  const who = `<p class="rvn">${L(`Playing as <b>${esc(myName)}</b>`, `玩家名：<b>${esc(myName)}</b>`)} · <button class="linkbtn" id="mpnamech">${L("Change name", "修改名字")}</button></p>`;
+  const create = `<p>${L("Start a table and share its code with friends. You can fill any empty seat with an AI player.", "创建一张牌桌，把代码发给朋友。空位可以由电脑玩家补上。")}</p>
+    <div class="mprow"><button class="btn main" id="mpcreate">${L("Create lobby", "创建大厅")}</button></div>
+    ${recNote()}`;
+  const join = (window.__P2P ? `<p>${L("Ask the host for their 4-character table code and enter it below.", "向房主索取 4 位牌桌代码，并在下方输入。")}</p>` : `<h3>${L("Open tables", "开放的牌桌")}</h3>
     ${tables.length ? `<ul class="tables">${tables.map(p => `<li><span><b>${esc(String(p.presence.tbl).slice(0, 8))}</b> ${L(`hosted by ${esc(String(p.presence.host || "someone").slice(0, 20))} · ${Math.max(0, +p.presence.open || 0)} open seat${+p.presence.open === 1 ? "" : "s"}`, `房主 ${esc(String(p.presence.host || "某人").slice(0, 20))} · ${Math.max(0, +p.presence.open || 0)} 个空位`)}</span><button class="btn" data-join="${esc(String(p.presence.tbl).slice(0, 8))}">${L("Join", "加入")}</button></li>`).join("")}</ul>`
-      : `<p class="rvn">${L("No one else has a table open right now.", "目前没有其他开放的牌桌。")}</p>`}`}
-    <label for="mpcode">${L("Or enter a table code", "或输入牌桌代码")}</label>
-    <div class="mprow"><input id="mpcode" maxlength="8" autocomplete="off" placeholder="${L("e.g. K7Q2", "例如 K7Q2")}"><button class="btn" id="mpjoin">${L("Join", "加入")}</button></div></div></div>
-    <div class="mprow"><button class="btn" data-home>${L("Back to main page", "返回主页")}</button></div>
-    ${recNote()}
-    <p class="rvn">${window.__P2P ? L(`Works over the internet: friends open <b>${esc(location.host + location.pathname)}</b> and enter your table code.`, `通过互联网连接：朋友打开 <b>${esc(location.host + location.pathname)}</b> 并输入你的牌桌代码。`) : window.__LAN ? L(`Everyone on the same Wi-Fi opens <b>${esc(location.host)}</b> in their browser.`, `同一 Wi-Fi 下的所有人在浏览器中打开 <b>${esc(location.host)}</b>。`) : ""} ${L("The host's browser runs the game and the computer players.", "游戏和电脑玩家在房主的浏览器中运行。")}</p>`;
+      : `<p class="rvn">${L("No one else has a table open right now.", "目前没有其他开放的牌桌。")}</p>`}`) + `
+    <label for="mpcode">${window.__P2P ? L("Table code", "牌桌代码") : L("Or enter a table code", "或输入牌桌代码")}</label>
+    <div class="mprow"><input id="mpcode" maxlength="8" autocomplete="off" placeholder="${L("e.g. K7Q2", "例如 K7Q2")}"><button class="btn main" id="mpjoin">${L("Join", "加入")}</button></div>
+    ${recNote()}`;
+  body.innerHTML = `${msg}${tabs}${mpTab === 0 ? create : join}${who}
+    <p class="rvn">${window.__P2P ? L(`Works over the internet: friends open <b>${esc(location.host + location.pathname)}</b>, tap <b>Online Game</b> and choose <b>Join game</b>.`, `通过互联网连接：朋友打开 <b>${esc(location.host + location.pathname)}</b>，点击<b>在线游戏</b>并选择<b>加入游戏</b>。`) : window.__LAN ? L(`Everyone on the same Wi-Fi opens <b>${esc(location.host)}</b> in their browser.`, `同一 Wi-Fi 下的所有人在浏览器中打开 <b>${esc(location.host)}</b>。`) : ""} ${L("The host's browser runs the game and the computer players.", "游戏和电脑玩家在房主的浏览器中运行。")}</p>
+    <div class="mprow"><button class="btn" data-home>${L("Back to main page", "返回主页")}</button></div>`;
 }
-function readName() {
-  const el = $("mpname");
-  if (el) { myName = el.value.replace(/\s+/g, " ").trim().slice(0, 20); try { localStorage.setItem("chase-the-pig-name", myName); } catch (e) {} }
+let mpTab = 0;
+/* your name: asked once on the first visit, then remembered on this device */
+let nameThen = null;
+function askName(then, change) {
+  nameThen = then || null;
+  $("nameT").textContent = change ? L("Change your name", "修改名字") : L("Welcome!", "欢迎！");
+  $("nameP").textContent = change ? L("This is the name other players see.", "这是其他玩家看到的名字。") : L("What should other players call you? You only need to enter this once.", "其他玩家该怎么称呼你？只需输入一次。");
+  $("nmok").textContent = change ? L("Save", "保存") : L("Continue", "继续");
+  $("nmcancel").textContent = L("Cancel", "取消");
+  $("nmcancel").hidden = !myName;
+  $("nmin").placeholder = L("Your name", "你的名字");
+  $("nmin").value = myName; $("nmerr").hidden = true;
+  $("nameOv").classList.add("on"); fitBoxes();
+  setTimeout(() => $("nmin").focus(), 30);
 }
+function showName() {
+  const el = $("fname"); if (!el) return;
+  el.hidden = !myName;
+  el.innerHTML = myName ? `${L(`Playing as <b>${esc(myName)}</b>`, `玩家名：<b>${esc(myName)}</b>`)} · <button class="linkbtn" id="fnamech">${L("Change", "修改")}</button>` : "";
+}
+$("nameForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = $("nmin").value.replace(/\s+/g, " ").trim().slice(0, 20);
+  if (!v) { $("nmerr").textContent = L("Enter a name first.", "请先输入名字。"); $("nmerr").hidden = false; $("nmin").focus(); return; }
+  myName = v; try { localStorage.setItem("chase-the-pig-name", myName); } catch (e) {}
+  $("nameOv").classList.remove("on"); showName(); renderMP();
+  const t = nameThen; nameThen = null; t?.();
+});
+$("nmcancel").addEventListener("click", () => { $("nameOv").classList.remove("on"); nameThen = null; });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("nameOv").classList.contains("on") && myName) { $("nameOv").classList.remove("on"); nameThen = null; } });
+document.addEventListener("click", e => {
+  if (e.target.id === "fnamech" || e.target.id === "mpnamech") askName(null, true);
+});
 
 /* rules value bars */
 const VALS = [["Q♠", -100, "#2b2b2b"], ["A♥", -50, "var(--red)"], ["K♥", -40, "var(--red)"], ["Q♥", -30, "var(--red)"], ["J♥", -20, "var(--red)"], [["5♥–10♥ each", "5♥–10♥ 每张"], -10, "var(--red)"], ["2♥–4♥", 0, "var(--red)"], ["J♦", 100, "var(--gold)"]];
@@ -1430,6 +1483,7 @@ function showFront() {
   $("fcont").textContent = L("Continue game", "继续游戏");
   $("fai").className = going ? "btn" : "btn main";
   $("fai").textContent = going ? L("New game with AI", "与电脑开始新游戏") : L("Start game with AI", "与电脑开始游戏");
+  showName();
   front.hidden = false; (going ? $("fcont") : $("fai")).focus();
 }
 const hideFront = () => { front.hidden = true; };
@@ -1447,7 +1501,8 @@ $("flobby").addEventListener("click", () => {
   hideFront();
   if (!MP && MP_BUILD) newLobby([{peer: myPeer(), name: myName || "You"}, null, null, null]);
   renderMP(); openMP();
-  setTimeout(() => ($("mpname") && !$("mpname").value ? $("mpname") : $("mpcreate") || $("mpname"))?.focus(), 50);
+  setTimeout(() => $("mpcreate")?.focus(), 50);
+  if (!myName) askName();
 });
 $("frules").addEventListener("click", openRules);
 $("rulesOv").addEventListener("click", e => {
@@ -1457,6 +1512,8 @@ $("rulesOv").addEventListener("click", e => {
   fitBoxes();
 });
 $("mpOv").addEventListener("click", e => { const t = e.target.closest("[data-gtab]"); if (t) { guideTab = +t.dataset.gtab; renderMP(); } });
+$("mpOv").addEventListener("click", e => { const t = e.target.closest("[data-mptab]"); if (t) { mpTab = +t.dataset.mptab; mpMsg = ""; renderMP(); setTimeout(() => (mpTab ? $("mpcode") : $("mpcreate"))?.focus(), 30); } });
+$("mpOv").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "mpcode") $("mpjoin")?.click(); });
 function switchLang() {
   LANG = LANG === "zh" ? "en" : "zh";
   try { localStorage.setItem("chase-the-pig-lang", LANG); } catch (e) {}
@@ -1467,15 +1524,17 @@ $("lang").addEventListener("click", switchLang);
 $("flang").addEventListener("click", switchLang);
 $("fcred").addEventListener("click", openCred);
 $("rules").addEventListener("click", openRules);
-$("mpOv").addEventListener("input", e => { if (e.target.id === "mpname") readName(); });
 document.addEventListener("change", e => { if (e.target.id === "mprec" || e.target.id === "frecbox") setRec(e.target.checked); });
 $("mpOv").addEventListener("click", e => {
   const t = e.target;
-  const needName = () => { readName(); if (myName) return false; mpMsg = L("Enter your name first, so the others can see who you are.", "请先输入你的名字，让其他人知道你是谁。"); renderMP(); $("mpname")?.focus(); return true; };
-  if ((t.id === "mpcreate" || t.id === "mpjoin" || t.dataset.join) && needName()) return;
+  if ((t.id === "mpcreate" || t.id === "mpjoin" || t.dataset.join) && !myName) {
+    const code = t.id === "mpjoin" ? $("mpcode").value : "";
+    askName(() => { if (t.id === "mpjoin") { renderMP(); $("mpcode").value = code; $("mpjoin").click(); } else if (t.id === "mpcreate") $("mpcreate")?.click(); else t.click(); });
+    return;
+  }
   if (t.id === "mpcreate") { mpMsg = ""; let c = ""; for (let i = 0; i < 4; i++) c += CODE_CH[Math.random() * CODE_CH.length | 0]; enterTable(c, true); }
-  if (t.id === "mpjoin") { readName(); const c = ($("mpcode").value || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (c) enterTable(c, false); }
-  if (t.dataset.join) { readName(); enterTable(t.dataset.join.toUpperCase().replace(/[^A-Z0-9]/g, ""), false); }
+  if (t.id === "mpjoin") { const c = ($("mpcode").value || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (c) enterTable(c, false); else { mpMsg = L("Enter the table code first.", "请先输入牌桌代码。"); renderMP(); $("mpcode")?.focus(); } }
+  if (t.dataset.join) { enterTable(t.dataset.join.toUpperCase().replace(/[^A-Z0-9]/g, ""), false); }
   if (t.id === "mpleave") leaveTable();
 });
 $("mpcode")?.addEventListener("keydown", () => {});
@@ -1507,6 +1566,7 @@ function start(data) {
 }
 window.claude?.hot?.snapshot?.(() => MP ? {} : {G});
 window.claude?.hot?.ready ? window.claude.hot.ready(d => { start(d); showFront(); }) : (start(window.claude?.hot?.data ?? {}), showFront());
+if (!myName) askName();          // first visit: ask once, then it's remembered on this device
 (async () => {
   // multiplayer only in the LAN build (lan.js) and the GitHub website build (p2p.js)
   if (MP_BUILD) { try { roomNS = await window.claude?.use?.("room"); } catch (e) { roomNS = null; } }
