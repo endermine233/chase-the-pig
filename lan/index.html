@@ -173,10 +173,13 @@ select option{color:#111}
 }
 @media (max-width:420px){
   header h1{display:none}
-  header{padding-block:6px!important}
-  header .bar{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px}
-  header .bar > *{flex:none}
+  header{padding:4px 8px!important}
+  header .bar{flex-wrap:wrap;justify-content:center;width:100%;gap:4px}
+  header .bar .btn,header .bar select{min-height:36px;font-size:13px;padding:0 10px}
+  header .bar .btn.q{width:36px;padding:0}
+  #diff{max-width:7.5em}
 }
+@media (max-width:360px){#lang{display:none}}   /* the language switch stays on the main page */
 @media (max-width:560px),(max-height:540px){
   .status{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 }
@@ -189,8 +192,7 @@ select option{color:#111}
 }
 @media (max-height:420px){
   header h1{display:none}
-  header .bar{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px}
-  header .bar > *{flex:none}
+  header .bar{flex-wrap:wrap;justify-content:center;width:100%}
   #diff{max-width:8.5em}
 }
 @media (max-width:420px) and (max-height:700px){
@@ -269,12 +271,30 @@ select option{color:#111}
   .table.lobby .seat .tot{display:none}
   .table.lobby .reveal .rvn{font-size:13px;margin:0}
 }
+@media (max-height:420px),(max-width:420px) and (max-height:700px){
+  .mpbar{padding:0 6px 2px;font-size:12px;gap:6px}
+  .mpbar .btn{min-height:30px;padding:0 10px;font-size:12px}
+  .table.lobby .sbtn{min-height:32px;padding:0 9px;margin-top:2px}
+  .table.lobby .srow{gap:4px}
+  .table.lobby .reveal .rvn{display:none}
+  .table.lobby .reveal .rvh{font-size:14px}
+  .table.lobby .reveal{gap:4px;padding:2px 0}
+}
+@media (max-height:540px) and (min-aspect-ratio:1/1){
+  .table.lobby .reveal.inflow{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(42%,340px)}
+  .table.lobby .msg{display:none}
+  .table.lobby .srow{flex-wrap:nowrap}
+  .table.lobby .sbtn{font-size:12px;padding:0 8px}
+}
 .sbtn[data-lvl]{background:var(--gold);color:#1d1606;border-color:var(--gold);font-weight:700}
 .btn:disabled{opacity:.45;cursor:default}
 #mpBody label{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 #mpBody input{width:100%;min-height:44px;font-size:16px;border-radius:12px;border:1px solid #fff4;background:#00000030;color:var(--ink);padding:0 12px}
 #mpBody h3{margin:20px 0 8px;font-size:18px}
-.mprow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center}.mprow input{flex:1}
+.mprow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center}
+.mpgrid{display:grid;gap:0 28px}
+@media (min-aspect-ratio:1/1){.mpgrid{grid-template-columns:1fr 1fr}#mpOv .box{width:min(820px,100%)}}
+#mpBody h3:first-child{margin-top:12px}.mprow input{flex:1}
 .tables,.seats{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .tables li,.seats li{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:12px;background:#00000030}
 .seats span{color:var(--soft);font-size:14px}
@@ -305,9 +325,12 @@ select option{color:#111}
 </main>
 
 <style>
-.over{position:fixed;inset:0;background:#000a;display:none;place-items:center;padding:16px;z-index:30}
+.over{position:fixed;inset:0;background:#000a;display:none;place-items:center;padding:max(8px,min(16px,2vh));z-index:30}
 .over.on{display:grid}
-.box{background:var(--felt);border:6px solid var(--rim);border-radius:22px;padding:22px clamp(16px,4vw,32px);width:min(560px,100%);box-shadow:0 20px 60px #000a;max-height:90vh;overflow:auto}
+.box{background:var(--felt);border:6px solid var(--rim);border-radius:22px;padding:22px clamp(16px,4vw,32px);width:min(560px,100%);box-shadow:0 20px 60px #000a;max-height:calc(100dvh - 2 * max(8px,min(16px,2vh)));overflow:auto}
+.box > *,#reveal > *{zoom:var(--z,1)}
+@media (max-height:540px){.box{padding:12px 18px;border-width:4px}}
+@media (min-aspect-ratio:1/1) and (max-height:700px){.box .rows{grid-template-columns:1fr 1fr}.box{width:min(760px,100%)}}
 .box h2{font-size:clamp(24px,4vw,32px);line-height:1.1;margin:0 0 6px}
 .box p{margin:0 0 14px;color:var(--soft)}
 .rows{display:grid;gap:8px;margin-bottom:18px}
@@ -324,8 +347,15 @@ select option{color:#111}
 .rbox{width:min(1000px,100%)}
 .rhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 .rhead h2{margin:0}
-.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}
-.rules h2{font-size:22px;margin:0 0 10px;line-height:1.1}
+.rules{display:block}
+.rules > div{display:none}.rules > div.on{display:block}
+.rules h2{display:none}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.tab{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #fff4;background:#ffffff10;color:var(--ink);font-weight:600;font-size:14px}
+.tab:hover{background:#ffffff22}
+.tab[aria-selected=true]{background:var(--gold);color:#1d1606;border-color:var(--gold)}
+.rbox{width:min(720px,100%)}
+@media (min-aspect-ratio:1/1) and (max-height:700px){.rules > div.on{columns:2;column-gap:28px}.rules li,.rules p,.val div{break-inside:avoid}.rbox{width:min(980px,100%)}}
 .val{display:grid;gap:6px}
 .val div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:15px}
 .val span:last-child{text-align:right;font-weight:700}
@@ -353,8 +383,14 @@ select option{color:#111}
 <div class="over" id="rulesOv" role="dialog" aria-modal="true" aria-labelledby="rulesT">
 <div class="box rbox">
 <div class="rhead"><h2 id="rulesT" data-i18n="rulesT">How to play</h2><button class="btn q" id="rclose" data-close aria-label="Close rules">×</button></div>
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" data-tab="0" aria-selected="true" data-i18n="t_vals">Card values</button>
+  <button class="tab" role="tab" data-tab="1" aria-selected="false" data-i18n="t_hand">How a hand works</button>
+  <button class="tab" role="tab" data-tab="2" aria-selected="false" data-i18n="t_rev">Revealing</button>
+  <button class="tab" role="tab" data-tab="3" aria-selected="false" data-i18n="t_ai">Opponents</button>
+</div>
 <section class="rules">
-  <div>
+  <div class="on">
     <h2 data-i18n="r_vh">Card values</h2>
     <div class="val" id="vals"></div>
   </div>
@@ -397,6 +433,7 @@ const LNAME_ZH = {easy: "简单", normal: "普通", hard: "困难"};
 const SUITNAME = {S: ["spades", "黑桃"], H: ["hearts", "红桃"], D: ["diamonds", "方块"], C: ["clubs", "梅花"]};
 /* Chinese for the page's fixed text; the English stays in the HTML */
 const ZH = {
+  t_vals: "牌值", t_hand: "一局怎么打", t_rev: "亮牌", t_ai: "对手",
   f_pig: "猪", f_dbl: "变压器", f_goat: "羊", title: "拱猪",
   ftag: "四人吃墩纸牌游戏。躲开红桃和猪，抢到羊，小心变压器。",
   flobby: "创建大厅", frules: "规则", fcred: "制作信息",
@@ -1000,6 +1037,7 @@ function render() {
   $("new").title = isHost() ? "" : L("Only the table's host can restart the game", "只有房主可以重新开始");
   renderBar();
   fit(G.dealId && G.dealId !== seenDeal);
+  fitBoxes();
   maybeRevealHint();
   if (G.dealId && G.dealId !== seenDeal) {
     seenDeal = G.dealId;
@@ -1022,12 +1060,20 @@ function fit(reset) {
   if (reset || key !== fitKey) { K = 1; fitKey = key; }
   const apply = () => { root.setProperty("--k", K.toFixed(2)); root.setProperty("--s", (S * K).toFixed(3)); };
   const c = $("center");
-  const over = () => document.documentElement.scrollHeight > vh + 1 || c.scrollWidth > c.clientWidth + 1 || c.scrollHeight > c.clientHeight;
+  const over = () => document.documentElement.scrollHeight > vh || c.scrollWidth > c.clientWidth || c.scrollHeight > c.clientHeight;
   apply();
-  const floor = vw < 360 || vh < 360 ? 0.4 : 0.5;     // the very smallest screens may shrink one step further
+  const floor = vw < 360 || vh < 360 ? 0.35 : 0.5;     // the very smallest screens may shrink one step further
   while (over() && K > floor) { K = Math.round((K - 0.05) * 100) / 100; apply(); }
 }
-addEventListener("resize", () => fit(true));
+/* windows (rules, credits, lobby, results): shrink their contents until they fit */
+function fitBox(box) {
+  let z = 1; box.style.setProperty("--z", 1);
+  while ((box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1) && z > 0.6) {
+    z = Math.round((z - 0.04) * 100) / 100; box.style.setProperty("--z", z);
+  }
+}
+const fitBoxes = () => document.querySelectorAll(".over.on .box, #reveal:not([hidden])").forEach(fitBox);
+addEventListener("resize", () => { fit(true); fitBoxes(); });
 setInterval(() => { const c = $("center"); if (document.documentElement.scrollHeight > innerHeight + 1 || (c && c.scrollWidth > c.clientWidth + 2)) fit(); }, 400);
 
 /* ---------------- dealing animation ----------------
@@ -1184,35 +1230,32 @@ function renderBar() {
     (MP.hostGone ? ` <button class="btn main" id="takeover">${L("The host left: take over", "房主已离开：接管牌桌")}</button>` : "") +
     ` <button class="btn" id="mpopen2">${L("Table", "牌桌")}</button>`;
 }
+let guideTab = 0;
 const REPO = "https://github.com/endermine233/chase-the-pig", SITE = "https://endermine233.github.io/chase-the-pig/";
 const MP_BUILD = !!(window.__LAN || window.__P2P);
-function renderMP() {
+function renderMP() { renderMP0(); fitBoxes(); }
+function renderMP0() {
   const body = $("mpBody");
   if (!body) return;
   if (!MP_BUILD) {                          // this copy (claude.ai) has no multiplayer: point to the versions that do
     const site = `<a href="${SITE}">${SITE.replace("https://", "")}</a>`;
-    body.innerHTML = L(`<p>Multiplayer isn't available on this page. Play with friends in either of these ways, with no claude.ai account needed:</p>
-      <h3>On the website</h3>
-      <p>Open ${site}, tap <b>Create lobby</b> and share your table code with friends.</p>
-      <h3>On your local network</h3>
-      <ol class="steps">
+    const tabs = `<div class="tabs" role="tablist">${[L("On the website", "在网站上"), L("On your local network", "在局域网内")].map((t, i) => `<button class="tab" role="tab" data-gtab="${i}" aria-selected="${guideTab === i}">${t}</button>`).join("")}</div>`;
+    const web = L(`<p>Open ${site}, tap <b>Create lobby</b> and share your table code with friends.</p>`, `<p>打开 ${site}，点击<b>创建大厅</b>，把牌桌代码发给朋友。</p>`);
+    body.innerHTML = `<p>${L("Multiplayer isn't available on this page. Play with friends in either of these ways, with no claude.ai account needed:", "此页面不支持多人游戏。可以用以下两种方式和朋友一起玩，无需 claude.ai 账号：")}</p>` + tabs +
+      (guideTab === 0 ? web : L(`<ol class="steps">
         <li><a href="${REPO}/archive/refs/heads/main.zip">Download the game files</a> on one computer and unzip them. (<a href="${REPO}/tree/main/lan">See them on GitHub</a>.)</li>
         <li>Install <a href="https://www.python.org/downloads/">Python 3</a> if it isn't there already.</li>
         <li>Open a terminal in the <b>lan</b> folder and run <code>python3 server.py</code> (on Windows: <code>py server.py</code>).</li>
         <li>Everyone opens the address it prints, such as <b>http://192.168.1.20:8080</b>, and taps <b>Create lobby</b> there.</li>
       </ol>
       <p class="rvn">If friends can't connect, allow Python through the firewall when asked, and avoid guest Wi-Fi networks, which often block devices from reaching each other.</p>`,
-      `<p>此页面不支持多人游戏。可以用以下两种方式和朋友一起玩，无需 claude.ai 账号：</p>
-      <h3>在网站上</h3>
-      <p>打开 ${site}，点击<b>创建大厅</b>，把牌桌代码发给朋友。</p>
-      <h3>在局域网内</h3>
-      <ol class="steps">
+      `<ol class="steps">
         <li>在一台电脑上<a href="${REPO}/archive/refs/heads/main.zip">下载游戏文件</a>并解压。（<a href="${REPO}/tree/main/lan">在 GitHub 上查看</a>）</li>
         <li>如果还没有安装，请安装 <a href="https://www.python.org/downloads/">Python 3</a>。</li>
         <li>在 <b>lan</b> 文件夹中打开终端，运行 <code>python3 server.py</code>（Windows：<code>py server.py</code>）。</li>
         <li>所有人打开它显示的地址，例如 <b>http://192.168.1.20:8080</b>，然后在那里点击<b>创建大厅</b>。</li>
       </ol>
-      <p class="rvn">如果朋友连不上：在系统询问时允许 Python 通过防火墙，并避免使用访客 Wi-Fi，这类网络常会阻止设备互相连接。</p>`) +
+      <p class="rvn">如果朋友连不上：在系统询问时允许 Python 通过防火墙，并避免使用访客 Wi-Fi，这类网络常会阻止设备互相连接。</p>`)) +
       `<div class="mprow"><button class="btn" data-home>${L("Back to main page", "返回主页")}</button></div>`;
     return;
   }
@@ -1233,15 +1276,15 @@ function renderMP() {
     return;
   }
   const tables = window.__P2P ? [] : roomNS.peers().filter(p => !p.sameTab && p.presence && typeof p.presence.tbl === "string");
-  body.innerHTML = `${msg}
+  body.innerHTML = `${msg}<div class="mpgrid"><div>
     <label for="mpname">${L("Your name", "你的名字")}</label>
     <input id="mpname" maxlength="20" autocomplete="nickname" value="${esc(myName)}" placeholder="${L("Name shown to other players", "其他玩家看到的名字")}">
-    <div class="mprow"><button class="btn main" id="mpcreate">${L("Create a table", "创建牌桌")}</button></div>
+    <div class="mprow"><button class="btn main" id="mpcreate">${L("Create a table", "创建牌桌")}</button></div></div><div>
     ${window.__P2P ? `<h3>${L("Join a friend's table", "加入朋友的牌桌")}</h3><p class="rvn">${L("Ask the host for their 4-character table code and enter it below.", "向房主索取 4 位牌桌代码，并在下方输入。")}</p>` : `<h3>${L("Open tables", "开放的牌桌")}</h3>
     ${tables.length ? `<ul class="tables">${tables.map(p => `<li><span><b>${esc(String(p.presence.tbl).slice(0, 8))}</b> ${L(`hosted by ${esc(String(p.presence.host || "someone").slice(0, 20))} · ${Math.max(0, +p.presence.open || 0)} open seat${+p.presence.open === 1 ? "" : "s"}`, `房主 ${esc(String(p.presence.host || "某人").slice(0, 20))} · ${Math.max(0, +p.presence.open || 0)} 个空位`)}</span><button class="btn" data-join="${esc(String(p.presence.tbl).slice(0, 8))}">${L("Join", "加入")}</button></li>`).join("")}</ul>`
       : `<p class="rvn">${L("No one else has a table open right now.", "目前没有其他开放的牌桌。")}</p>`}`}
     <label for="mpcode">${L("Or enter a table code", "或输入牌桌代码")}</label>
-    <div class="mprow"><input id="mpcode" maxlength="8" autocomplete="off" placeholder="${L("e.g. K7Q2", "例如 K7Q2")}"><button class="btn" id="mpjoin">${L("Join", "加入")}</button></div>
+    <div class="mprow"><input id="mpcode" maxlength="8" autocomplete="off" placeholder="${L("e.g. K7Q2", "例如 K7Q2")}"><button class="btn" id="mpjoin">${L("Join", "加入")}</button></div></div></div>
     <div class="mprow"><button class="btn" data-home>${L("Back to main page", "返回主页")}</button></div>
     <p class="rvn">${window.__P2P ? L(`Works over the internet: friends open <b>${esc(location.host + location.pathname)}</b> and enter your table code.`, `通过互联网连接：朋友打开 <b>${esc(location.host + location.pathname)}</b> 并输入你的牌桌代码。`) : window.__LAN ? L(`Everyone on the same Wi-Fi opens <b>${esc(location.host)}</b> in their browser.`, `同一 Wi-Fi 下的所有人在浏览器中打开 <b>${esc(location.host)}</b>。`) : ""} ${L("The host's browser runs the game and the computer players.", "游戏和电脑玩家在房主的浏览器中运行。")}</p>`;
 }
@@ -1277,7 +1320,7 @@ function modal(id, opener, onClose) {
   const close = () => { ov.classList.remove("on"); $(opener)?.focus(); onClose?.(); };
   ov.addEventListener("click", e => { if (e.target === ov || e.target.dataset.close !== undefined) close(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && ov.classList.contains("on")) close(); });
-  return () => { ov.classList.add("on"); ov.querySelector("[data-close]")?.focus(); };
+  return () => { ov.classList.add("on"); fitBoxes(); ov.querySelector("[data-close]")?.focus(); };
 }
 const openRules = modal("rulesOv", "rules"), openMP = modal("mpOv", "mpopen2", () => { if (!MP && G.phase === "lobby") showFront(); }), openCred = modal("credOv", "fcred");
 /* front page */
@@ -1309,6 +1352,13 @@ $("flobby").addEventListener("click", () => {
   setTimeout(() => ($("mpname") && !$("mpname").value ? $("mpname") : $("mpcreate") || $("mpname"))?.focus(), 50);
 });
 $("frules").addEventListener("click", openRules);
+$("rulesOv").addEventListener("click", e => {
+  const t = e.target.closest("[data-tab]"); if (!t) return;
+  document.querySelectorAll("#rulesOv .tab").forEach(b => b.setAttribute("aria-selected", b === t));
+  [...document.querySelectorAll(".rules > div")].forEach((d, i) => d.classList.toggle("on", i === +t.dataset.tab));
+  fitBoxes();
+});
+$("mpOv").addEventListener("click", e => { const t = e.target.closest("[data-gtab]"); if (t) { guideTab = +t.dataset.gtab; renderMP(); } });
 function switchLang() {
   LANG = LANG === "zh" ? "en" : "zh";
   try { localStorage.setItem("chase-the-pig-lang", LANG); } catch (e) {}
