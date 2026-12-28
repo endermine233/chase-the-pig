@@ -35,7 +35,7 @@ The full rules are in the game under the **?** button.
 | Version | How | Folder |
 |---|---|---|
 | Online | Open the link above. Tap **Create lobby** to host a table, share the 4-character code, and friends enter it to join. Empty seats can be filled with AI players. | repository root |
-| Local network | Run `python3 server.py` on one computer; everyone on the same Wi-Fi opens the address it prints. No internet needed. | [`lan/`](lan/) |
+| Local network | Run `python3 server.py` on one computer; everyone on the same Wi-Fi opens the address it prints. No internet needed. The server also saves the hands played on it (no names, players can opt out) and trains the AI on them. | [`lan/`](lan/) |
 | Strategy engine | The Python simulator and Monte Carlo advisor the AI players are based on. | [`python/`](python/) |
 
 ## How the online multiplayer works

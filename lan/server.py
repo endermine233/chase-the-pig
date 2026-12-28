@@ -8,9 +8,14 @@ Then everyone on the same Wi-Fi opens the address it prints, e.g. http://192.168
 
 It serves the game page and passes messages between the players' browsers.
 The game itself runs in the browser of whoever creates a table (the host).
+
+It also keeps a database of the hands played here (data/chase-the-pig.db, no
+player names) and trains the AI on them every few hands (see train.py). Players
+can switch saving off in the game; hands with anyone who opted out aren't saved.
 Needs only Python 3.8+; nothing to install.
 """
-import json, os, queue, re, socket, sys, threading
+import json, os, queue, re, socket, sys, threading, time
+import train as trainer
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -18,6 +23,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOM_RE = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,47}$")
 TOPIC_RE = re.compile(r"^[a-z][a-z0-9_.-]{0,47}$")
 MAX_BODY = 64 * 1024
+MAX_RECORD = 512 * 1024
+RETRAIN_EVERY = 3            # hands
+db_lock = threading.Lock()
+saved_since_train = 0
 
 lock = threading.Lock()
 clients = {}   # peer id -> queue of outgoing messages
@@ -50,6 +59,68 @@ def drop(peer):
                 rooms.pop(r, None)
 
 
+CARD_RE = re.compile(r"^[2-9TJQKA][SHDC]$")
+WORD_RE = re.compile(r"^[a-z_]{1,40}$")
+
+
+def _cards(v, n=None):
+    return isinstance(v, list) and (n is None or len(v) == n) and all(isinstance(c, str) and CARD_RE.match(c) for c in v)
+
+
+def save_hand(h):
+    """Check a finished hand sent by a host browser and store it. Returns True if saved."""
+    global saved_since_train
+    if not isinstance(h, dict) or h.get("v") != 1:
+        return False
+    deal, tricks, decs = h.get("deal"), h.get("tricks"), h.get("decisions")
+    if not (isinstance(deal, list) and len(deal) == 4 and all(_cards(x, 13) for x in deal)):
+        return False
+    if not (isinstance(tricks, list) and len(tricks) == 13 and isinstance(decs, list) and len(decs) <= 52):
+        return False
+    for t in tricks:
+        if not (isinstance(t, list) and len(t) == 4 and all(isinstance(x, list) and len(x) == 2 and x[0] in (0, 1, 2, 3) and isinstance(x[1], str) and CARD_RE.match(x[1]) for x in t)):
+            return False
+    rows = []
+    for d in decs:
+        if not isinstance(d, dict) or d.get("seat") not in (0, 1, 2, 3) or d.get("who") not in ("human", "ai"):
+            return False
+        ctx, card = d.get("ctx"), d.get("card")
+        lists = [d.get(k) for k in ("avail", "match", "heur")]
+        if not (isinstance(ctx, str) and WORD_RE.match(ctx) and isinstance(card, str) and CARD_RE.match(card)
+                and all(isinstance(x, list) and len(x) <= 8 and all(isinstance(a, str) and WORD_RE.match(a) for a in x) for x in lists)):
+            return False
+        level = d.get("level") if d.get("level") in ("easy", "normal", "hard") else None
+        rows.append((d["seat"], d["who"], level, ctx, *[json.dumps(x) for x in lists], card))
+    seats = h.get("seats") if isinstance(h.get("seats"), list) else []
+    scores = h.get("scores") if isinstance(h.get("scores"), list) else []
+    with db_lock:
+        con = trainer.connect()
+        cur = con.execute("INSERT INTO hands(saved_at, mode, rules, seats, deal, leader, reveals, forced, tricks, scores) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                          (time.strftime("%Y-%m-%d %H:%M:%S"), str(h.get("mode", ""))[:10], int(h.get("rules") or 0),
+                           json.dumps(seats)[:400], json.dumps(deal), int(h.get("leader") or 0),
+                           json.dumps(h.get("reveals") or {})[:200], json.dumps(h.get("forced"))[:10], json.dumps(tricks), json.dumps(scores)[:100]))
+        hid = cur.lastrowid
+        con.executemany("INSERT INTO decisions(hand_id, seat, who, level, ctx, avail, match, heur, card) VALUES (?,?,?,?,?,?,?,?,?)",
+                        [(hid, *r) for r in rows])
+        con.commit(); con.close()
+        saved_since_train += 1
+        due = saved_since_train >= RETRAIN_EVERY
+        if due:
+            saved_since_train = 0
+    if due:
+        threading.Thread(target=retrain, daemon=True).start()
+    return True
+
+
+def retrain():
+    try:
+        with db_lock:
+            model = trainer.train()
+        print("\n  AI retrained on saved games:\n  " + trainer.describe(model).replace("\n", "\n  ") + "\n", flush=True)
+    except Exception as e:
+        print("  Training failed:", e, flush=True)
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "ChaseThePig/1.0"
 
@@ -75,6 +146,12 @@ class Handler(BaseHTTPRequestHandler):
         elif url.path == "/lan.js":
             with open(os.path.join(HERE, "lan.js"), "rb") as f:
                 self._send(200, f.read(), "application/javascript; charset=utf-8")
+        elif url.path == "/model.json":
+            try:
+                with open(trainer.MODEL, "rb") as f:
+                    self._send(200, f.read(), "application/json")
+            except OSError:
+                self._send(200, b"{}", "application/json")
         elif url.path == "/events":
             self.events(parse_qs(url.query).get("peer", [""])[0])
         else:
@@ -117,7 +194,17 @@ class Handler(BaseHTTPRequestHandler):
                 drop(peer)
 
     def do_POST(self):
-        if urlparse(self.path).path != "/msg":
+        path = urlparse(self.path).path
+        if path == "/record":
+            n = int(self.headers.get("Content-Length") or 0)
+            if n <= 0 or n > MAX_RECORD:
+                return self._send(413, b"too large")
+            try:
+                ok = save_hand(json.loads(self.rfile.read(n)))
+            except Exception:
+                ok = False
+            return self._send(204 if ok else 400, b"" if ok else b"bad hand")
+        if path != "/msg":
             return self._send(404, b"Not found")
         n = int(self.headers.get("Content-Length") or 0)
         if n <= 0 or n > MAX_BODY:
@@ -180,6 +267,10 @@ if __name__ == "__main__":
     print(f"  On this computer:      http://localhost:{port}")
     print(f"  Everyone on your Wi-Fi: http://{ip}:{port}\n")
     print("  Open it, tap 'Create lobby', create a table, and have the others join it.")
+    con = trainer.connect(); saved = con.execute("SELECT COUNT(*) FROM hands").fetchone()[0]; con.close()
+    print(f"  Games are saved in data/chase-the-pig.db to train the AI ({saved} hands so far).")
+    if saved:
+        retrain()
     print("  Press Ctrl+C to stop.\n")
     try:
         srv.serve_forever()

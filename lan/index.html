@@ -77,6 +77,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
         <button class="btn" id="frules" data-i18n="frules">Rules</button>
         <button class="btn" id="fcred" data-i18n="fcred">Credits</button>
       </div>
+      <div class="fnote" id="frec" hidden></div>
       <div class="frow1">
         <button class="btn" id="flang" aria-label="Language">中文</button>
       </div>
@@ -293,6 +294,8 @@ select option{color:#111}
 #mpBody h3{margin:20px 0 8px;font-size:18px}
 .mprow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center}
 .mpgrid{display:grid;gap:0 28px}
+.recsw{display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;color:var(--ink);margin-top:12px;min-height:40px;cursor:pointer}
+.recsw input{width:20px;height:20px;accent-color:var(--gold)}
 @media (min-aspect-ratio:1/1){.mpgrid{grid-template-columns:1fr 1fr}#mpOv .box{width:min(820px,100%)}}
 #mpBody h3:first-child{margin-top:12px}.mprow input{flex:1}
 .tables,.seats{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -604,11 +607,11 @@ function learnFrom(hand, trick, card) {
   prof.n++;
   try { localStorage.setItem(PKEY, JSON.stringify(prof)); } catch (e) {}
 }
-function learnedPolicy(hand, trick, st) {
-  const moves = legal(hand, trick, st.done);
+const policyFrom = getP => (hand, trick, st) => {
+  const P = getP(), moves = legal(hand, trick, st.done);
   if (moves.length === 1) return moves[0];
   const ctx = context(moves, trick), kind = ctx.split("_")[0];
-  const counts = prof.ctx[ctx] || prof.ctx["_" + kind] || {};
+  const counts = P.ctx[ctx] || P.ctx["_" + kind] || {};
   const hc = heur(hand, trick, st);
   const opts = [], wts = [];
   for (const a of ACTIONS[kind]) {
@@ -621,6 +624,19 @@ function learnedPolicy(hand, trick, st) {
   while ((r -= wts[i]) > 0 && i < wts.length - 1) i++;
   const c = opts[i];
   return c[Math.random() * c.length | 0];
+};
+const learnedPolicy = policyFrom(() => prof);
+
+/* ---------------- trained model (LAN only) ----------------
+   The LAN server learns from the games played on it and serves /model.json:
+   how real people play ("human") and how the computer players play ("ai"). Each
+   part is switched on only when it predicted held-out moves better than the
+   built-in rules. */
+let MODEL = null;
+const peoplePolicy = policyFrom(() => MODEL.human), enginePolicy = policyFrom(() => MODEL.ai);
+function loadModel() {
+  if (!window.__LAN) return;
+  fetch("/model.json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(m => { if (m && m.version) MODEL = m; }).catch(() => {});
 }
 
 /* ---------------- Monte Carlo search ---------------- */
@@ -672,7 +688,14 @@ function mcMove(me, hand, trick, st, n) {
   const moves = legal(hand, trick, st.done);
   const avg = {};
   if (moves.length === 1) { avg[moves[0]] = 0; return {best: moves[0], avg}; }
-  const pols = [0, 1, 2, 3].map(p => p === 0 && me !== 0 && prof.n >= 15 ? learnedPolicy : heur);
+  const pols = [0, 1, 2, 3].map(p => {
+    if (p === me) return heur;
+    if (human(p)) {                                   // a person: their own habits, else how people play here
+      if (!MP && p === 0 && prof.n >= 15) return learnedPolicy;
+      return MODEL && MODEL.use_human ? peoplePolicy : heur;
+    }
+    return MODEL && MODEL.use_ai ? enginePolicy : heur;   // a computer player: how they really play
+  });
   moves.forEach(m => avg[m] = 0);
   for (let i = 0; i < n; i++) {
     const w = sampleWorld(me, hand, st);
@@ -744,6 +767,34 @@ const nm = p => p === ME ? L("You", "你") : human(p) ? G.seats[p].name : MP ? L
 const lname = l => L(LNAME[l], LNAME_ZH[l]);
 const Nm = p => nm(p);                             // sentence-start form (same text)
 
+/* ---------------- recording games (LAN only) ----------------
+   The host's browser notes each decision (the situation, the options, what was
+   played, and what the built-in rules would have played) and sends the finished
+   hand to the server's database. No names are sent. A hand isn't saved if any
+   person at the table has switched saving off. */
+let REC = true, HLOG = null;
+try { REC = localStorage.getItem("chase-the-pig-record") !== "off"; } catch (e) {}
+const recOn = p => MP ? (G.seats[p] && G.seats[p].rec !== false) : REC;
+function logDecision(p, c) {
+  if (!window.__LAN || !HLOG || !isHost()) return;
+  const hand = G.hands[p], moves = legal(hand, G.trick, G.done);
+  if (moves.length < 2) return;
+  const ctx = context(moves, G.trick), kind = ctx.split("_")[0];
+  const avail = ACTIONS[kind].filter(a => candidates(a, moves, G.trick).length);
+  const has = card => avail.filter(a => candidates(a, moves, G.trick).includes(card));
+  const hc = heur(hand, G.trick, {me: p, played: new Set(G.played), done: G.done});
+  HLOG.decisions.push({seat: p, who: human(p) ? "human" : "ai", level: human(p) ? null : levelOf(p), ctx, avail, match: has(c), heur: has(hc), card: c});
+}
+function sendHand(scores) {
+  const log = HLOG; HLOG = null;
+  if (!window.__LAN || !log || !isHost()) return;
+  if ([0, 1, 2, 3].some(p => human(p) && !recOn(p))) return;      // someone opted out
+  log.scores = scores;
+  log.seats = [0, 1, 2, 3].map(p => ({who: human(p) ? "human" : "ai", level: human(p) ? null : levelOf(p)}));
+  log.mode = MP ? "table" : "solo";
+  fetch("/record", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(log)})
+    .then(r => { if (r.ok) setTimeout(loadModel, 1500); }).catch(() => {});
+}
 function deal() {
   const d = shuffle(DECK.slice());
   G.hands = [0, 1, 2, 3].map(i => d.slice(i * 13, i * 13 + 13).sort((a, b) => "SHCD".indexOf(su(a)) - "SHCD".indexOf(su(b)) || rk(a) - rk(b)));
@@ -754,6 +805,7 @@ function deal() {
   R = {rev: G.rev};
   G.phase = "reveal"; G.lastWin = null;
   G.dealId = Math.random().toString(36).slice(2, 9);
+  HLOG = window.__LAN ? {v: 1, rules: 7, deal: G.hands.map(h => h.slice()), leader: G.leader, decisions: [], tricks: []} : null;
 }
 let revealHint = null, revealKey = "";
 function maybeRevealHint() {
@@ -784,6 +836,7 @@ function startHand() {
   }
   G.forced = applyRevealRule(rev, G.hands);
   G.rev = rev; R = {rev: G.rev};
+  if (HLOG) { HLOG.reveals = {...rev}; HLOG.forced = G.forced || null; }
   G.phase = "play"; step();
 }
 /* the table before any game: nothing dealt */
@@ -807,6 +860,7 @@ const turn = () => (G.leader + G.trick.length) % 4;
 const stateFor = p => ({me: p, played: new Set(G.played), voids: G.voids, piles: G.piles, sizes: G.hands.map(h => h.length), leader: G.leader, done: G.done ?? "SHDC", known: Object.entries(G.rev).map(([c, q]) => [c, +q])});
 
 function playCard(p, c) {
+  logDecision(p, c);
   const h = G.hands[p];
   if (G.trick.length) { const l = su(G.trick[0][1]); if (su(c) !== l && !G.voids[p].includes(l)) G.voids[p].push(l); }
   h.splice(h.indexOf(c), 1); G.trick.push([p, c]); G.played.push(c);
@@ -827,6 +881,7 @@ function step() {                       // host only: advances the game
     timer = setTimeout(() => {
       const w = G.lastWin, ls = su(G.trick[0][1]);
       if (!G.done.includes(ls)) G.done += ls;
+      if (HLOG) HLOG.tricks.push(G.trick.map(t => t.slice()));
       G.piles[w].push(...G.trick.map(t => t[1])); G.trick = []; G.leader = w; G.lastWin = null;
       if (!G.hands[0].length) endHand(); else step();
     }, window.FAST ? 0 : 1200);
@@ -838,6 +893,7 @@ function step() {                       // host only: advances the game
 }
 function endHand() {
   const s = G.piles.map(scorePile);
+  sendHand(s);
   G.handScores = s;
   G.pig = G.piles.findIndex(p => p.includes("QS"));
   const instant = s.indexOf(1000);
@@ -861,8 +917,9 @@ function applyAct(a, peer) {
   const seat = seatOf(peer);
   if (a.t === "sit" && MP) {
     const name = String(a.name || "Player").replace(/\s+/g, " ").trim().slice(0, 20) || "Player";
-    if (seat >= 0) G.seats[seat].name = name;
-    else { const free = [0, 1, 2, 3].find(p => !G.seats[p]); if (free !== undefined) G.seats[free] = {peer, name}; }
+    const rec = a.rec !== false;
+    if (seat >= 0) { G.seats[seat].name = name; G.seats[seat].rec = rec; }
+    else { const free = [0, 1, 2, 3].find(p => !G.seats[p]); if (free !== undefined) G.seats[free] = {peer, name, rec}; }
     step(); return;
   }
   if (seat < 0) return;
@@ -1159,7 +1216,7 @@ async function enterTable(code, host) {
   MP.offs.push(room.on("state", onState, () => mpFail({})));
   MP.offs.push(room.onPeers(onTablePeers));
   mpMsg = "";
-  if (host) newLobby([{peer, name: myName || "Player"}, null, null, null]);
+  if (host) newLobby([{peer, name: myName || "Player", rec: REC}, null, null, null]);
   else { sitTries = 0; trySit(); }
   renderMP();
 }
@@ -1168,7 +1225,7 @@ function trySit() {
   if (!MP || MP.host) return;
   if (G.seats && seatOf(MP.myPeer) >= 0 && G.seats[seatOf(MP.myPeer)].name === (myName || "Player")) return;
   if (sitTries++ > 8) return;
-  MP.room.emit("act", {t: "sit", name: myName || "Player"}).catch(mpFail);
+  MP.room.emit("act", {t: "sit", name: myName || "Player", rec: REC}).catch(mpFail);
   setTimeout(trySit, 2000);
 }
 function onState(m) {
@@ -1182,7 +1239,7 @@ function onState(m) {
   if (G.played.length + G.phase !== before) hint = null;
   render(); renderMP();
   if (G.phase === "lobby" && seatOf(MP.myPeer) < 0 && G.seats.some(x => !x) && Date.now() - (MP.lastSit || 0) > 2000) {
-    MP.lastSit = Date.now(); MP.room.emit("act", {t: "sit", name: myName || "Player"}).catch(mpFail);
+    MP.lastSit = Date.now(); MP.room.emit("act", {t: "sit", name: myName || "Player", rec: REC}).catch(mpFail);
   }
 }
 function onTablePeers(ch) {
@@ -1236,6 +1293,27 @@ function renderBar() {
     ` <button class="btn" id="mpopen2">${L("Table", "牌桌")}</button>`;
 }
 let guideTab = 0;
+/* the saving notice and switch shown in the LAN version */
+function recNote() {
+  if (!window.__LAN) return "";
+  const n = MODEL && MODEL.hands || 0, on = MODEL && (MODEL.use_human || MODEL.use_ai);
+  return `<label class="recsw"><input type="checkbox" id="mprec"${REC ? " checked" : ""}> ${L("Save my games on this server to train the AI", "将我的牌局保存在此服务器上，用于训练 AI")}</label>
+    <p class="rvn">${L(`Games are saved only on the computer running the server, without names. If anyone at a table turns this off, that table's hands aren't saved.${n ? ` ${n} hands saved so far${on ? "; the AI is using what it learned from them." : "."}` : ""}`,
+      `牌局只保存在运行服务器的电脑上，不含名字。只要牌桌上有人关闭此项，该桌的牌局就不会保存。${n ? `目前已保存 ${n} 局${on ? "，AI 正在使用从中学到的内容。" : "。"}` : ""}`)}</p>`;
+}
+function setRec(v) {
+  REC = v;
+  try { localStorage.setItem("chase-the-pig-record", v ? "on" : "off"); } catch (e) {}
+  if (MP && !MP.host) MP.room.emit("act", {t: "sit", name: myName || "Player", rec: REC}).catch(() => {});
+  else if (MP && G.seats) { const me = seatOf(MP.myPeer); if (me >= 0) G.seats[me].rec = REC; render(); }
+  renderFrontRec(); renderMP();
+}
+function renderFrontRec() {
+  const el = $("frec"); if (!el) return;
+  if (!window.__LAN) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = `<label class="recsw"><input type="checkbox" id="frecbox"${REC ? " checked" : ""}> ${L("Save my games on this server to train the AI", "将我的牌局保存在此服务器上，用于训练 AI")}</label>`;
+}
 const REPO = "https://github.com/endermine233/chase-the-pig", SITE = "https://endermine233.github.io/chase-the-pig/";
 const MP_BUILD = !!(window.__LAN || window.__P2P);
 function renderMP() { renderMP0(); fitBoxes(); }
@@ -1277,6 +1355,7 @@ function renderMP0() {
       <p>${L(`Friends open this same page, tap <b>Create lobby</b> on the front page and join table ${esc(MP.code)}. Friends take the open seats, and the host can fill any open seat with an AI player and choose its difficulty.`,
              `朋友打开同一个页面，在主页点击<b>创建大厅</b>并加入牌桌 ${esc(MP.code)}。朋友会坐到空位上，房主也可以在空位添加电脑玩家并选择难度。`)}</p>
       <ul class="seats">${seatsHTML}</ul>
+      ${recNote()}
       <div class="mprow">${MP.hostGone ? `<button class="btn main" id="takeover">${L("The host left: take over", "房主已离开：接管牌桌")}</button>` : ""}<button class="btn" id="mpleave">${L("Leave table", "离开牌桌")}</button><button class="btn" data-home>${L("Back to main page", "返回主页")}</button></div>`;
     return;
   }
@@ -1291,6 +1370,7 @@ function renderMP0() {
     <label for="mpcode">${L("Or enter a table code", "或输入牌桌代码")}</label>
     <div class="mprow"><input id="mpcode" maxlength="8" autocomplete="off" placeholder="${L("e.g. K7Q2", "例如 K7Q2")}"><button class="btn" id="mpjoin">${L("Join", "加入")}</button></div></div></div>
     <div class="mprow"><button class="btn" data-home>${L("Back to main page", "返回主页")}</button></div>
+    ${recNote()}
     <p class="rvn">${window.__P2P ? L(`Works over the internet: friends open <b>${esc(location.host + location.pathname)}</b> and enter your table code.`, `通过互联网连接：朋友打开 <b>${esc(location.host + location.pathname)}</b> 并输入你的牌桌代码。`) : window.__LAN ? L(`Everyone on the same Wi-Fi opens <b>${esc(location.host)}</b> in their browser.`, `同一 Wi-Fi 下的所有人在浏览器中打开 <b>${esc(location.host)}</b>。`) : ""} ${L("The host's browser runs the game and the computer players.", "游戏和电脑玩家在房主的浏览器中运行。")}</p>`;
 }
 function readName() {
@@ -1375,6 +1455,7 @@ $("flang").addEventListener("click", switchLang);
 $("fcred").addEventListener("click", openCred);
 $("rules").addEventListener("click", openRules);
 $("mpOv").addEventListener("input", e => { if (e.target.id === "mpname") readName(); });
+document.addEventListener("change", e => { if (e.target.id === "mprec" || e.target.id === "frecbox") setRec(e.target.checked); });
 $("mpOv").addEventListener("click", e => {
   const t = e.target;
   const needName = () => { readName(); if (myName) return false; mpMsg = L("Enter your name first, so the others can see who you are.", "请先输入你的名字，让其他人知道你是谁。"); renderMP(); $("mpname")?.focus(); return true; };
@@ -1416,6 +1497,7 @@ window.claude?.hot?.ready ? window.claude.hot.ready(d => { start(d); showFront()
 (async () => {
   // multiplayer only in the LAN build (lan.js) and the GitHub website build (p2p.js)
   if (MP_BUILD) { try { roomNS = await window.claude?.use?.("room"); } catch (e) { roomNS = null; } }
+  loadModel(); renderFrontRec();
   roomTried = true;
   if (roomNS) roomNS.onPeers(() => { if ($("mpOv").classList.contains("on") && !MP) renderMP(); });
   renderMP();
